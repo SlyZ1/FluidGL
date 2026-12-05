@@ -23,6 +23,7 @@ void CGS::deleteBuffers(){
     ShaderProgram::deleteBuffer(m_scalarBuffer);
     ShaderProgram::deleteBuffer(m_indirectBuffer);
     ShaderProgram::deleteBuffer(m_zBuffer);
+    ShaderProgram::deleteBuffer(m_onesBuffer);
 }
 
 void CGS::initBuffers(){
@@ -124,10 +125,13 @@ GLuint CGS::solve(int maxIter, float tol, DispatchParams matVecParams, bool reus
     glBufferData(GL_DISPATCH_INDIRECT_BUFFER, m_dispatchParams.size() * sizeof(DispatchParams), 
                                               m_dispatchParams.data(), GL_DYNAMIC_DRAW);
     
-    static vector<int> xAlphaScalarOperations = vector<int>(16,0);
-    static vector<int> rAlphaScalarOperations = vector<int>(16,0);
-    static vector<int> betaScalarOperations = vector<int>(16,0);
-    static vector<int> minusOperations = vector<int>(16,0);
+    vector<int> xAlphaScalarOperations = vector<int>(16,0);
+    vector<int> rAlphaScalarOperations = vector<int>(16,0);
+    vector<int> betaScalarOperations = vector<int>(16,0);
+    vector<int> minusOperations = vector<int>(16,0);
+
+    RTR_SCALAR_INDEX = 0;
+    RTR_NEW_SCALAR_INDEX = 1;
 
     // saxpy exponent operators
     minusOperations[MINUS_ONE_SCALAR_INDEX] = 1;
@@ -239,6 +243,7 @@ GLuint CGS::solve(int maxIter, float tol, DispatchParams matVecParams, bool reus
         ShaderProgram::indirectDispatch(m_indirectBuffer, 2 * sizeof(DispatchParams));
         
 
+        ShaderProgram::indirectBarrier();
         // Stop condition + clean scalar
         m_stopProg.use();
         glUniform1i(ShaderProgram::getVarLoc("rTrIndex"), RTR_NEW_SCALAR_INDEX);

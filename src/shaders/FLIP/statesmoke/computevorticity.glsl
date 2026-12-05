@@ -14,15 +14,15 @@ uniform float h;
 #pragma include "../utils.glsl"
 
 float x(ivec3 coord) {
-    coord = clamp(coord, ivec3(0), ivec3(gridX+1, gridY, gridZ));
+    coord = clamp(coord, ivec3(0), ivec3(gridX-1, gridY-1, gridZ-1));
     return 0.5 * (velX[coordToCell(coord, gridX+1, gridY, gridZ)] + velX[coordToCell(coord + ivec3(1,0,0), gridX+1, gridY, gridZ)]);
 }
 float y(ivec3 coord) {
-    coord = clamp(coord, ivec3(0), ivec3(gridX, gridY+1, gridZ));
+    coord = clamp(coord, ivec3(0), ivec3(gridX-1, gridY-1, gridZ-1));
     return 0.5 * (velY[coordToCell(coord, gridX, gridY+1, gridZ)] + velY[coordToCell(coord + ivec3(0,1,0), gridX, gridY+1, gridZ)]);
 }
 float z(ivec3 coord) {
-    coord = clamp(coord, ivec3(0), ivec3(gridX, gridY, gridZ+1));
+    coord = clamp(coord, ivec3(0), ivec3(gridX-1, gridY-1, gridZ-1));
     return 0.5 * (velZ[coordToCell(coord, gridX, gridY, gridZ+1)] + velZ[coordToCell(coord + ivec3(0,0,1), gridX, gridY, gridZ+1)]);
 }
 

@@ -42,6 +42,7 @@ namespace Scene {
         initializer->setSizeAndPos(glm::vec3(300, 200, 300), glm::vec3(-300, 0, 0), flipConfig.getPartRadius());
         flipConfig.setInitializer(initializer);
         flipConfig.setDt(0.03f);
+        flipConfig.setOpenBoundsY(glm::bvec2(false, true));
 
         flipConfig.loadOpenGl();
         scene.solverConfig = flipConfig;
@@ -83,6 +84,26 @@ namespace Scene {
             suzanne->setPos(pos);
         };
         scene.updateMethod = updateMethod;
+
+        return scene;
+    }
+
+    inline SceneInfo coarseLiquidScene() {
+        SceneInfo scene;
+        LiquidFlipSolverGPUConfig flipConfig = LiquidFlipSolverGPUConfig();
+        flipConfig.setPartPerH(2);
+        flipConfig.setDensityMultiplier(1);
+        flipConfig.setCgMaxIter(50);
+        flipConfig.setCgTol(0.01f);
+        flipConfig.setDomainSize(glm::vec3(175.0f, 175.0f, 175.0f));
+        flipConfig.setPartRadius(1.8f);
+        std::shared_ptr<CubeInitializer> initializer = std::make_shared<CubeInitializer>();
+        initializer->setSizeAndPos(glm::vec3(100, 100, 100), glm::vec3(0, 0, 0), flipConfig.getPartRadius());
+        flipConfig.setInitializer(initializer);
+        flipConfig.setDt(0.07f);
+
+        flipConfig.loadOpenGl();
+        scene.solverConfig = flipConfig;
 
         return scene;
     }
@@ -131,6 +152,39 @@ namespace Scene {
             suzanne->setPos(pos);
         };
         scene.updateMethod = updateMethod;
+
+        return scene;
+    }
+
+    inline SceneInfo coarseSmokePlumeScene() {
+        SceneInfo scene;
+        SmokeFlipSolverGPUConfig smokeConfig = SmokeFlipSolverGPUConfig();
+        smokeConfig.setPartPerH(1.5f);
+        smokeConfig.setDensityMultiplier(1);
+        smokeConfig.setCgMaxIter(100);
+        smokeConfig.setCgTol(0.01f);
+        smokeConfig.setNumPushAppart(1);
+        smokeConfig.setFlipRatio(0.9f);
+        smokeConfig.setPartRadius(1.8f);
+        smokeConfig.setDomainSize(glm::vec3(175.0f, 275.0f, 175.0f));
+        smokeConfig.setDt(0.07f);
+
+        std::shared_ptr<SphereInitializer> densitySource = std::make_shared<SphereInitializer>();
+        densitySource->setRadiusAndPos(20.0f, glm::vec3(0.0f, -110.0f, 0.0f), smokeConfig.getPartRadius());
+        smokeConfig.setDensitySource(densitySource);
+        smokeConfig.setDensityDecreaseRate(0.02f);
+        smokeConfig.setDensityDiffusionFactor(4.f);
+        
+        smokeConfig.setVorticityFactor(0.4f);
+        smokeConfig.setTemperatureDiffusionFactor(0.f);
+        smokeConfig.setDivergenceFactor(30.0f);
+
+        smokeConfig.setOpenBoundsX(glm::bvec2(true, true));
+        smokeConfig.setOpenBoundsY(glm::bvec2(false, true));
+        smokeConfig.setOpenBoundsZ(glm::bvec2(true, true));
+
+        smokeConfig.loadOpenGl();
+        scene.solverConfig = smokeConfig;
 
         return scene;
     }

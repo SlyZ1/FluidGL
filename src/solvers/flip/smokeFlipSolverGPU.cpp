@@ -213,7 +213,9 @@ void SmokeFlipSolverGPU::integrateGrid() {
         glUniform1i(ShaderProgram::getVarLoc("gridY"), m_config.getGridY());
         glUniform1i(ShaderProgram::getVarLoc("gridZ"), m_config.getGridZ());
         glUniform1f(ShaderProgram::getVarLoc("h"), m_config.getH());
-        glUniform1f(ShaderProgram::getVarLoc("eps"), m_config.getVorticityFactor());
+        float eps = m_config.getVorticityFactor();
+        eps = std::min(eps, 0.1f / m_config.getDt()) * std::min(1.0f, 2.0f / m_config.getH());
+        glUniform1f(ShaderProgram::getVarLoc("eps"), eps);
         m_computeVorticityForceShader.dispatch((m_config.getGridDim() + 7) / 8);
     }
 
@@ -248,7 +250,7 @@ void SmokeFlipSolverGPU::integrateGrid() {
     glUniform3i(ShaderProgram::getVarLoc("gridDim"), m_config.getGridDim().x, m_config.getGridDim().y, m_config.getGridDim().z);
     glUniform1f(ShaderProgram::getVarLoc("h"), m_config.getH());
     glUniform1f(ShaderProgram::getVarLoc("divergenceMag"), m_divergenceVal);
-    m_divergenceVal *= exp(-m_config.getDt() / 0.25f);
+    m_divergenceVal *= exp(-m_config.getDt() / 1.0f);
     if (m_divergenceVal * m_config.getH() < 1e-4f) m_divergenceVal = 0.0f;
 
     m_setDivergenceShader.dispatch((m_config.getGridDim() + 7) / 8);

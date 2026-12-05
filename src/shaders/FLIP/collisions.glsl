@@ -25,9 +25,9 @@ uniform ivec3 N;
 
 uniform uint collideWithObstacle;
 
-uniform bvec2 openBoundsX;
-uniform bvec2 openBoundsY;
-uniform bvec2 openBoundsZ;
+uniform ivec2 openBoundsX;
+uniform ivec2 openBoundsY;
+uniform ivec2 openBoundsZ;
 
 #pragma include "./utils.glsl" 
 
@@ -44,11 +44,17 @@ void main(){
     vec3 pos = partPos[i].xyz;
     vec3 vel = partVel[i].xyz;
 
-    bvec2 killX = openBoundsX && bvec2(pos.x < minPos.x + 0.5 * h, pos.x > maxPos.x - 0.5 * h);
-    bvec2 killY = openBoundsY && bvec2(pos.y < minPos.y + 0.5 * h, pos.y > maxPos.y - 0.5 * h);
-    bvec2 killZ = openBoundsZ && bvec2(pos.z < minPos.z + 0.5 * h, pos.z > maxPos.z - 0.5 * h);
-    if (any(killX) || any(killY) || any(killZ)){
+    bool killX = (openBoundsX.x == 1 && pos.x < minPos.x + 0.5 * h) || (openBoundsX.y == 1 && pos.x > maxPos.x - 0.5 * h);
+    bool killY = (openBoundsY.x == 1 && pos.y < minPos.y + 0.5 * h) || (openBoundsY.y == 1 && pos.y > maxPos.y - 0.5 * h);
+    bool killZ = (openBoundsZ.x == 1 && pos.z < minPos.z + 0.5 * h) || (openBoundsZ.y == 1 && pos.z > maxPos.z - 0.5 * h);
+    if (killX || killY || killZ){
         partPos[i].x = maxPos.x + 100;
+        killParticle(i);
+        return;
+    }
+
+    if (any(isnan(pos)) || any(isinf(pos)) || any(greaterThan(abs(pos), vec3(1e4)))) {
+        partPos[i] = vec4(maxPos.x + 100.0, maxPos.y, maxPos.z, 1.0);
         killParticle(i);
         return;
     }

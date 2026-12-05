@@ -74,6 +74,7 @@ private:
     ShaderProgram m_smallSumShader = {}; const int SHARED_SIZE = 2048;
     ShaderProgram m_globalSumShader = {};
     ShaderProgram m_cellParticleIdShader = {};
+    ShaderProgram m_sortParticleIdShader = {};
     ShaderProgram m_sortBuffers = {};
 
     // Push appart
@@ -132,7 +133,6 @@ private:
     std::weak_ptr<Mesh> m_obstacle = {};
     
     std::vector<std::vector<int>> m_particlesInGrid = {};
- 
     
     void deleteBuffers();
     void createBuffers();

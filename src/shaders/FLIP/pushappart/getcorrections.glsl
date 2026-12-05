@@ -12,6 +12,8 @@ uniform int gridY;
 uniform int gridZ;
 uniform float h;
 
+uniform vec3 minPos;
+uniform vec3 maxPos;
 uniform float minDist;
 
 #pragma include "../utils.glsl"
@@ -74,7 +76,7 @@ void main(){
                             push = correctionFactor * diff * (minDist - dist) / dist;
                         }
                         else{
-                            push = correctionFactor * minDist * pseudoRandomDir(i, j);
+                            //push = correctionFactor * minDist * pseudoRandomDir(i, j);
                         }
                         currentCorrections += push;
                         currentNumCorrections++;
@@ -84,8 +86,11 @@ void main(){
         } 
     }
 
-    if (currentNumCorrections > 0) 
-        partPos[i] = vec4(currentPos + currentCorrections / currentNumCorrections, 1);
-    else
-        partPos[i] = vec4(currentPos, 1);
+    vec3 newPos = currentPos;
+    if (currentNumCorrections > 0) newPos += currentCorrections / currentNumCorrections;
+    // float margin = 0.5 * minDist;
+    // newPos += max(vec3(0.0), minPos + margin - newPos);
+    // newPos -= max(vec3(0.0), newPos - (maxPos - margin));
+
+    partPos[i] = vec4(clamp(newPos, minPos + 1e-2, maxPos - 1e-2), 1.0);
 }

@@ -18,9 +18,9 @@ uniform int gridZ;
 uniform float h;
 uniform uint isFull;
 
-uniform bvec2 openBoundsX;
-uniform bvec2 openBoundsY;
-uniform bvec2 openBoundsZ;
+uniform ivec2 openBoundsX;
+uniform ivec2 openBoundsY;
+uniform ivec2 openBoundsZ;
 
 #pragma include "../utils.glsl"
 
@@ -99,11 +99,11 @@ void main(){
         }
     }
 
-    bvec2 setAirX = openBoundsX && bvec2(x == 0, x == gridX-1);
-    bvec2 setAirY = openBoundsY && bvec2(y == 0, y == gridY-1);
-    bvec2 setAirZ = openBoundsZ && bvec2(z == 0, z == gridZ-1);
+    bool setAirX = (openBoundsX.x == 1 && x == 0) || (openBoundsX.y == 1 && x == gridX-1);
+    bool setAirY = (openBoundsY.x == 1 && y == 0) || (openBoundsY.y == 1 && y == gridY-1);
+    bool setAirZ = (openBoundsZ.x == 1 && z == 0) || (openBoundsZ.y == 1 && z == gridZ-1);
 
-    if ((any(setAirX) || any(setAirY) || any(setAirZ))) 
+    if (setAirX || setAirY || setAirZ) 
         isAir[cell] = 1u;
 
     if (x == 0) currentVelX = 0.0;

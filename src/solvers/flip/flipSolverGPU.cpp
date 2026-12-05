@@ -31,6 +31,7 @@ void FlipSolverGPU::deleteBuffers(){
     ShaderProgram::deleteBuffer(m_firstCellParticleBuffer2);
 
     ShaderProgram::deleteBuffer(m_minusDivBuffer); ShaderProgram::deleteBuffer(m_pressureBuffer);
+    ShaderProgram::deleteBuffer(m_divergenceBuffer);
 
     ShaderProgram::deleteBuffer(m_rhoBuffer); ShaderProgram::deleteBuffer(m_smoothRhoBuffer); ShaderProgram::deleteBuffer(m_gradRhoBuffer);
     ShaderProgram::deleteBuffer(m_curvatureBuffer);
@@ -58,9 +59,10 @@ void FlipSolverGPU::createBuffers(){
     for (int x = 0; x < nx; x++)
         for (int y = 0; y < ny; y++)
             for (int z = 0; z < nz; z++) {
-                vec4 newPos = (vec4(x,y,z,1) + vec4(1, 0, 1, 0) * 0.5f * (float)((int)y % 2) - vec4(nx,ny,nz,1) * 0.5f) 
-                                * m_config->getH() / m_config->getPartPerH() / m_config->getDensityMultiplier();
-                newPos += vec4(initializer->pos(m_config->getPartRadius()), 1);
+                vec3 layerShift = (y % 2 == 0) ? vec3(-0.25f, 0, -0.25f) : vec3(0.25f, 0, 0.25f);
+                vec3 p = (vec3(x, y, z) + vec3(0.5f) + layerShift - vec3(nx, ny, nz) * 0.5f)
+                        * m_config->getH() / m_config->getPartPerH() / m_config->getDensityMultiplier();
+                vec4 newPos = vec4(p, 1.0f) + vec4(initializer->pos(m_config->getPartRadius()), 0.0f);
 
                 if (i >= partN || !initializer->isInInitializer(Utils::xyz(newPos), m_config->getPartRadius())) continue;
 
@@ -156,6 +158,7 @@ void FlipSolverGPU::initCGS(){
         glUniform1f(ShaderProgram::getVarLoc("h"), m_config->getH());
         if (dispatch){
             m_sparseMatVecShader.dispatch((m_config->getGridDim() + 7) / 8);
+            ShaderProgram::SSBOBarrier();
         }
     };
     m_cgs.setCustomMatVec(sparseMatVec);
@@ -208,6 +211,7 @@ FlipSolverGPU::FlipSolverGPU(shared_ptr<FlipSolverGPUConfig> config)
     ShaderProgram::loadCompute(m_smallSumShader, "src/shaders/FLIP/prefixsum/smallsum.glsl");
     ShaderProgram::loadCompute(m_globalSumShader, "src/shaders/FLIP/prefixsum/globalsum.glsl");
     ShaderProgram::loadCompute(m_cellParticleIdShader, "src/shaders/FLIP/pushappart/cellparticleid.glsl");
+    ShaderProgram::loadCompute(m_sortParticleIdShader, "src/shaders/FLIP/pushappart/sortparticleid.glsl");
     ShaderProgram::loadCompute(m_resetBuffersShader, "src/shaders/FLIP/pushappart/resetbuffers.glsl");
     ShaderProgram::loadCompute(m_getCorrectionsShader, "src/shaders/FLIP/pushappart/getcorrections.glsl");
     ShaderProgram::loadCompute(m_applyCorrectionsShader, "src/shaders/FLIP/pushappart/applycorrections.glsl");
@@ -250,6 +254,7 @@ void FlipSolverGPU::reload() {
     m_smallSumShader.reload();
     m_globalSumShader.reload();
     m_cellParticleIdShader.reload();
+    m_sortParticleIdShader.reload();
     m_resetBuffersShader.reload();
     m_getCorrectionsShader.reload();
     m_applyCorrectionsShader.reload();
@@ -384,6 +389,15 @@ void FlipSolverGPU::countingSort(){
     glUniform1i(ShaderProgram::getVarLoc("configPartN"), m_config->getPartN());
     m_cellParticleIdShader.dispatch((m_config->getPartN() + 63) / 64);
 
+    ShaderProgram::SSBOBarrier();
+
+    m_sortParticleIdShader.use();
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_firstCellParticleBuffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_cellParticleIdsBuffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, m_partPosBuffer);
+    glUniform1i(ShaderProgram::getVarLoc("numCells"), m_config->getGridX() * m_config->getGridY() * m_config->getGridZ());
+    m_sortParticleIdShader.dispatch((m_config->getGridX() * m_config->getGridY() * m_config->getGridZ() + 63) / 64);
+
     glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
 
     swap(m_partPosBuffer, m_oldPartPosBuffer);
@@ -418,7 +432,9 @@ void FlipSolverGPU::countingSort(){
 
 void FlipSolverGPU::pushAppartParticles(int iterations){
     
-    const float minDist = 2.0f * m_config->getPartRadius();
+    vec3 minPos = cellToPos(0, m_config->getGridX(), m_config->getGridY(), m_config->getGridZ());
+    vec3 maxPos = cellToPos(m_config->getGridX() * m_config->getGridY() * m_config->getGridZ() - 1, m_config->getGridX(), m_config->getGridY(), m_config->getGridZ());
+    const float minDist = 2.f * m_config->getPartRadius();
     for (int i = 0; i < iterations; i++)
     {
         ShaderProgram::SSBOBarrier();
@@ -434,7 +450,15 @@ void FlipSolverGPU::pushAppartParticles(int iterations){
         glUniform1i(ShaderProgram::getVarLoc("gridZ"), m_config->getGridZ());
         glUniform1f(ShaderProgram::getVarLoc("h"), m_config->getH());
         glUniform1f(ShaderProgram::getVarLoc("minDist"), minDist);
+        glUniform3f(ShaderProgram::getVarLoc("minPos"), minPos.x, minPos.y, minPos.z);
+        glUniform3f(ShaderProgram::getVarLoc("maxPos"), maxPos.x, maxPos.y, maxPos.z);
         m_getCorrectionsShader.dispatch((m_config->getPartN() + 255) / 256);
+
+        glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT | GL_SHADER_STORAGE_BARRIER_BIT);
+
+        glBindBuffer(GL_COPY_READ_BUFFER, m_partPosBuffer);
+        glBindBuffer(GL_COPY_WRITE_BUFFER, m_oldPartPosBuffer);
+        glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, m_config->getPartN() * sizeof(vec4));
     }
 }
 
@@ -751,6 +775,10 @@ void FlipSolverGPU::MGPrecond(GLuint zBuffer, GLuint rBuffer, bool dispatch) {
 
     int last = (int)m_zBuffers.size() - 1;
     matOps->clear(m_zBuffers[last], dim.x * dim.y * dim.z, 0.0f, dispatch);
+    if (!dispatch) {
+        ShaderProgram::indirectDispatch(m_indirectBuffer, (m_indirectParamsIndex + (int)m_zBuffers.size() + last) * sizeof(DispatchParams));
+        ShaderProgram::indirectBarrier();
+    }
     for (int i = 0; i < 2; i++)
     {
         smooth(last, RED, dim, dispatch);
@@ -899,7 +927,9 @@ void FlipSolverGPU::gridToParticles(){
     glUniform1i(ShaderProgram::getVarLoc("gridY"), m_config->getGridY());
     glUniform1i(ShaderProgram::getVarLoc("gridZ"), m_config->getGridZ());
     glUniform1f(ShaderProgram::getVarLoc("h"), m_config->getH());
-    glUniform1f(ShaderProgram::getVarLoc("flipRatio"), m_config->getFlipRatio());
+    float dtRef = 0.07f;
+    float flipEff = std::pow(m_config->getFlipRatio(), m_config->getDt() / dtRef);
+    glUniform1f(ShaderProgram::getVarLoc("flipRatio"), flipEff);
     m_g2pShader.dispatch((m_config->getPartN() + 63) / 64);
 }
 

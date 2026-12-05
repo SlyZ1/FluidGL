@@ -50,7 +50,7 @@ vec3 rand3(uvec3 seed) {
 vec3 randomInCell(ivec3 coord, uint id){
     uvec3 seed = uvec3(coord) ^ uvec3(id * 747796405u, frame * 2891336453u, id + frame);
     vec3 r = rand3(seed);
-    return minPos + (vec3(coord) + r) * h;
+    return minPos - 0.5*h + (vec3(coord) + r) * h;
 }
 
 void sampleNeighbors(vec3 pos, ivec3 coord, out float d, out float t) {
@@ -86,10 +86,10 @@ void main(){
     int x = int(gl_GlobalInvocationID.x);
     int y = int(gl_GlobalInvocationID.y);
     int z = int(gl_GlobalInvocationID.z);
-    bvec2 returnCondX = (equal(openBoundsX, ivec2(1)) && bvec2(x == 0, x == gridX-1)) || bvec2(x >= gridX);
-    bvec2 returnCondY = (equal(openBoundsY, ivec2(1)) && bvec2(y == 0, y == gridY-1)) || bvec2(y >= gridY);
-    bvec2 returnCondZ = (equal(openBoundsZ, ivec2(1)) && bvec2(z == 0, z == gridZ-1)) || bvec2(z >= gridZ);
-    if (any(returnCondX) || any(returnCondY) || any(returnCondZ)) return;
+    bool returnCondX = (openBoundsX.x == 1 && x == 0) || (openBoundsX.y == 1 && x == gridX-1) || x >= gridX;
+    bool returnCondY = (openBoundsY.x == 1 && y == 0) || (openBoundsY.y == 1 && y == gridY-1) || y >= gridY;
+    bool returnCondZ = (openBoundsZ.x == 1 && z == 0) || (openBoundsZ.y == 1 && z == gridZ-1) || z >= gridZ;
+    if (returnCondX || returnCondY || returnCondZ) return;
 
     ivec3 coord = ivec3(x, y, z);
     int cell = coordToCell(coord, gridX, gridY, gridZ);
@@ -99,19 +99,21 @@ void main(){
     if (numParticlesInCell > 0) return;
 
     uint k = targetPerCell - numParticlesInCell + 1;
+    if (partN >= configPartN) return;
     uint base = atomicAdd(partN, k);
     
     for(uint i = 0; i < k; i++){
         uint index = base + i;
         if (index >= configPartN) break;
         isDead[index] = 0u;
-        vec3 newPos = randomInCell(coord, index);
+        uint seed = uint(cell) * 16u + uint(i);
+        vec3 newPos = randomInCell(coord, seed);
         partPos[index] = vec4(newPos, 1.0);
         partVel[index] = vec4(gridVel(newPos, vec3(0.0)), 0.0);
         float d, t;
         sampleNeighbors(newPos, coord, d, t);
-        density[index] = 0;
-        temperature[index] = 0;
+        density[index] = d;
+        temperature[index] = t;
     }
 
     atomicMin(partN, uint(configPartN));

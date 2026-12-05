@@ -61,6 +61,11 @@ void main(){
 
     vec3 oldVel = partVel[i].xyz;
     vec3 newVel = oldVel + acc * dt;
+
+    float vMax = 1.0 * h / dt;
+    float l = length(newVel);
+    if (l > vMax) newVel *= vMax / l;
+
     partVel[i].xyz = newVel;
 
     // RK2

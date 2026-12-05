@@ -69,7 +69,6 @@ void main(){
     vec3 energy = vec3(0.0);
 
     while(isInside(ray.pos)){
-        ray.pos += ray.dir * dx;
         float d = sampleDensity(ray.pos);
 
         if (d > 0.001){
@@ -80,6 +79,7 @@ void main(){
             totalTransmittance *= a;
         }
 
+        ray.pos += ray.dir * dx;
     }
 
     vec3 finalColor = energy; //+ totalTransmittance * vec3(0.4,0.7,1.0);

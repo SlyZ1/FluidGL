@@ -14,7 +14,7 @@ uniform float eps;
 #pragma include "../utils.glsl"
 
 float wLength(ivec3 coord) {
-    coord = clamp(coord, ivec3(0), ivec3(gridX, gridY, gridZ));
+    coord = clamp(coord, ivec3(0), ivec3(gridX-1, gridY-1, gridZ-1));
     return vortiticy[coordToCell(coord, gridX, gridY, gridZ)].w;
 }
 
