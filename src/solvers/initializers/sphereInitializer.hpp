@@ -20,6 +20,6 @@ public:
     bool isInInitializer(glm::vec3 position, float scale) override;
 
     void accept(IInitializerVisitor& visitor) override { visitor.visit(*this); }
-};
+}; 
 
 #endif

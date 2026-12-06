@@ -26,7 +26,7 @@ public:
     virtual ~ISolver() = default;
     virtual void accept(ISolverVisitor& visitor) = 0;
     virtual void update() = 0;
-    virtual void reload() { m_reloadCallback(); };
+    virtual void reload() { if (m_reloadCallback) m_reloadCallback(); };
     virtual std::shared_ptr<GLuint> getPosBuffer() const = 0;
     virtual std::shared_ptr<GLuint> getVelBuffer() const = 0;
 
@@ -43,7 +43,7 @@ public:
         if (!m_draftConfig) return;
         m_baseConfig = std::move(m_draftConfig);
         reload();
-        m_configChangedCallback();
+        if (m_configChangedCallback) m_configChangedCallback();
     }
 
     void setConfigChangedCallback(std::function<void()> configChangedCallback) { m_configChangedCallback = configChangedCallback; }

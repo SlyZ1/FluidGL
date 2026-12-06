@@ -33,7 +33,7 @@ void framebuffer_size_callback(GLFWwindow*, int width, int height)
     glViewport(0, 0, width, height);
 }
 
-void App::init(int width, int height, const char *name){
+void App::init(int width, int height, const char *name, bool headless){
 #ifdef __linux__
     // Prevent from mouse hidding issues
     glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
@@ -86,6 +86,8 @@ void App::init(int width, int height, const char *name){
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    if (headless) glfwHideWindow(m_window);
 }
 
 void App::callScrollCallbacks(GLFWwindow*, double offsetX, double offsetY) {

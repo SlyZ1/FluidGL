@@ -1,0 +1,1 @@
+export PYTHONPATH="$HOME/Documents/Dev/CPP/FluidGL/python:$PYTHONPATH"

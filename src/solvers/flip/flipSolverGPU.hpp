@@ -162,9 +162,6 @@ protected:
     bool m_collideWithObstacle = true;
 
     GLuint getIsDeadBuffer() const { return m_isDeadBuffer; }
-    GLuint getVelXBuffer() const { return m_velXBuffer; }
-    GLuint getVelYBuffer() const { return m_velYBuffer; }
-    GLuint getVelZBuffer() const { return m_velZBuffer; }
     GLuint getIsAirBuffer() const { return m_isAirBuffer; }
     GLuint getFirstCellParticleBuffer() const { return m_firstCellParticleBuffer; }
     GLuint getDivergenceBuffer() const { return m_divergenceBuffer; }
@@ -186,6 +183,9 @@ public:
     virtual void accept(ISolverVisitor& visitor) override { visitor.visit(*this); }
     void update() override;
     virtual void reload() override;
+    GLuint getVelXBuffer() const { return m_velXBuffer; }
+    GLuint getVelYBuffer() const { return m_velYBuffer; }
+    GLuint getVelZBuffer() const { return m_velZBuffer; }
     std::shared_ptr<GLuint> getPosBuffer() const override { return std::make_shared<GLuint>(m_partPosBuffer); };
     std::shared_ptr<GLuint> getVelBuffer() const override { return std::make_shared<GLuint>(m_partVelBuffer); };
     std::shared_ptr<GLuint> getPartNBuffer() const { return std::make_shared<GLuint>(m_aliveNBuffer); };

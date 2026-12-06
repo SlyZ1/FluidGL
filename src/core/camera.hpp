@@ -17,7 +17,7 @@ class Camera {
         float m_fov = 0;
         float m_moveSensitivity = 0;
         float m_lookSensitivity = 0;
-        glm::vec3 m_pos = glm::vec3(0, 2, 1000);
+        glm::vec3 m_pos = glm::vec3(0, 2, 500);
         glm::vec2 m_angles = glm::vec2(0, 0);
         float m_lastMouseX = 0;
         float m_lastMouseY = 0;
@@ -26,7 +26,7 @@ class Camera {
         bool m_freeView = false;
         int m_lastMovingFrame = 0;
         static float s_targetZoom;
-        float m_zoom = 1000.0f;
+        float m_zoom = 500.0f;
 
         CameraProperties m_camProps = { 50.0f, 0.0f, 1.0f };
 

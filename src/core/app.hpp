@@ -39,7 +39,7 @@ class App : public IStatsProvider {
         App(const App&) = delete;
         App& operator=(const App&) = delete;
 
-        void init(int width, int height, const char *name);
+        void init(int width, int height, const char *name, bool headless = false);
         void setIcon(const char* path);
         void setClearColor(float r, float g, float b, float a);
         glm::vec4 getClearColor() const { return m_clearColor; }

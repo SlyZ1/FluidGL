@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR})
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 project(FluidGL)
 
 option(BUILD_TEST "Run through the tests" OFF)
@@ -38,10 +39,14 @@ set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(nfd GIT_REPOSITORY https://github.com/btzy/nativefiledialog-extended.git GIT_TAG v1.3.0)
 FetchContent_Declare(glfw GIT_REPOSITORY https://github.com/glfw/glfw.git GIT_TAG 3.5.1)
-FetchContent_MakeAvailable(nfd glfw)
+FetchContent_Declare(pybind11 GIT_REPOSITORY https://github.com/pybind/pybind11.git GIT_TAG v2.13.6)
+FetchContent_MakeAvailable(nfd glfw pybind11)
+
+file(GLOB BINDING_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/bindings/*.cpp")
 
 file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
 list(REMOVE_ITEM CORE_SOURCES "${CMAKE_SOURCE_DIR}/src/main.cpp")
+list(FILTER CORE_SOURCES EXCLUDE REGEX ".*/src/bindings/.*")
 
 add_library(fluidsim_core STATIC ${CORE_SOURCES})
 set_common_target_options(fluidsim_core)
@@ -66,3 +71,7 @@ endif()
 add_executable(myprogram src/main.cpp)
 set_common_target_options(myprogram)
 target_link_libraries(myprogram PRIVATE fluidsim_core)
+
+pybind11_add_module(fluidgl_py ${BINDING_SOURCES})
+target_link_libraries(fluidgl_py PRIVATE fluidsim_core)
+set_target_properties(fluidgl_py PROPERTIES OUTPUT_NAME fluidgl LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/python)

@@ -3,3 +3,6 @@ myprogram
 myprogram.*
 build/
 buildtests
+venv/
+python/
+imgui.ini
