@@ -16,16 +16,28 @@ using namespace std;
     drawingFunction(#uppercasedName, uppercasedName, min, max); \
     renderer.set##uppercasedName(uppercasedName);
 
-void RendererUI::visit(TriangleRenderer& renderer){
+#define CHECKBOX(name, value, min, max) UtilsUI::drawCheckbox(name, value) 
+#define COLORPICKER(name, value, min, max) ImGui::ColorEdit4(((string)"##" + name).c_str(), &value.r, ImGuiColorEditFlags_NoInputs)
 
+void RendererUI::visit(TriangleRenderer& renderer){
+    UtilsUI::BeginTwoColumnLayout();
+    DRAW_FIELD(UtilsUI::drawDrag, "Light Direction", vec3, LightDir, -1, 1)
+    DRAW_FIELD(COLORPICKER, "Model Color", vec4, ModelColor, 0, 1)
+
+    UtilsUI::EndTwoColumnLayout();
 }
 
 void RendererUI::visit(SmokeRenderer3D& renderer){
-
+    UtilsUI::BeginTwoColumnLayout();
+    DRAW_FIELD(CHECKBOX, "Render All Particles", bool, RenderAllParticles, 0, 1)
+    DRAW_FIELD(UtilsUI::drawDrag, "Particle Radius Multiplier", float, ParticleRadiusMultiplier, 0, 10)
+    UtilsUI::EndTwoColumnLayout();
 }
 
 void RendererUI::visit(LiquidRenderer3D& renderer){
-
+    UtilsUI::BeginTwoColumnLayout();
+    DRAW_FIELD(UtilsUI::drawDrag, "Particle Radius Multiplier", float, ParticleRadiusMultiplier, 0, 10)
+    UtilsUI::EndTwoColumnLayout();
 }
 
 void RendererUI::visit(SmokeRayMarcher& renderer){
@@ -41,4 +53,7 @@ void RendererUI::visit(SmokeRayMarcher& renderer){
     DRAW_FIELD(UtilsUI::drawDrag, "Light Direction", vec3, LightDir, -1.0f, 1.0f)
 
     UtilsUI::EndTwoColumnLayout();
-}
+} 
+
+#undef DRAW_FIELD
+#undef CHECKBOX

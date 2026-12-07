@@ -30,6 +30,8 @@ TriangleRenderer::TriangleRenderer(std::weak_ptr<App> app, std::weak_ptr<Camera>
     m_triangleShader.load(GL_FRAGMENT_SHADER, Utils::joinPath(s_shadersPath, "/triangleFrag.glsl"));
     m_triangleShader.link();
 
+    m_lightDir = normalize(m_lightDir);
+
     initOpenGL();
 }
 
@@ -59,6 +61,8 @@ void TriangleRenderer::render(bool clear) {
     glVertexAttribDivisor(2, 0);
     glEnableVertexAttribArray(2);
 
+    glUniform4f(ShaderProgram::getVarLoc("modelColor"), m_color.r, m_color.g, m_color.b, m_color.a);
+    glUniform3f(ShaderProgram::getVarLoc("lightDir"), m_lightDir.x, m_lightDir.y, m_lightDir.z);
     if (auto app = m_app.lock()){
         glUniform3f(ShaderProgram::getVarLoc("backgroundColor"), app->getClearColor().r, app->getClearColor().g, app->getClearColor().b);
     }

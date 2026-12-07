@@ -32,7 +32,6 @@ shared_ptr<Camera> camera;
 shared_ptr<UI> ui;
 
 shared_ptr<SolverManager> solverManager = {};
-shared_ptr<TriangleRenderer> triangleRenderer = {};
 shared_ptr<Wireframes> obstacleWireframes = {};
 WireframeIndex obstacleSDFBounds = 0;
 
@@ -65,12 +64,6 @@ void loadScene(SceneInfo scene){
         obstacle->setScale(scene.obstacleInfo->scale);
         solverManager->setObstacle(obstacle);
 
-        triangleRenderer = make_shared<TriangleRenderer>(app, camera);
-        triangleRenderer->setModelMatrix(obstacle->getModelMatrix());
-        triangleRenderer->setPosBuffer(obstacle->getPosBuffer());
-        triangleRenderer->setNormalBuffer(obstacle->getNormalBuffer());
-        triangleRenderer->setIndicies(obstacle->getIndiciesBuffer());
-
         obstacleWireframes = make_shared<Wireframes>(camera);
         obstacleSDFBounds = obstacleWireframes->addBox(obstacle->getSDFBounds().min, obstacle->getSDFBounds().max, vec4(0.5f, 0.5f, 0.5f, 1.0f));
         obstacleWireframes->uploadData();
@@ -86,14 +79,14 @@ void init(){
     app->setClearColor(0, 0, 0, 1.0f);
     app->toggleCursor(true);
 
-    loadScene(Scene::smokePlumeScene());
+    loadScene(Scene::highResSmokePlumeScene());
     app->setClearColor(0.61f, 0.72f, 0.84f, 1.0f);
 
     vector<weak_ptr<IStatsProvider>> statsProviders = {};
     statsProviders.push_back(app);
     statsProviders.push_back(solverManager->getSolver());
     statsProviders.push_back(solverManager->getRenderer());
-    if (sceneInfo.obstacleInfo) statsProviders.push_back(triangleRenderer);
+    if (sceneInfo.obstacleInfo) statsProviders.push_back(solverManager->getTriangleRenderer());
     
     UIContext ctx = { app, solverManager };
     ui = make_shared<UI>(ctx);
@@ -115,7 +108,6 @@ void inputs(){
 
     if (app->keyPressedOnce(GLFW_KEY_R, frameCount)){
         solverManager->reloadRenderer();
-        if (triangleRenderer) triangleRenderer->reload();
         Logger::logInfo("Shaders reloaded.", __LOG_DATA__);
     }
     
@@ -136,7 +128,6 @@ void inputs(){
 void end(){
     solverManager.reset();
 
-    triangleRenderer.reset();
     obstacleWireframes.reset();
 
     ui.reset();
@@ -157,13 +148,11 @@ int main(){
         auto lockedObstacle = solverManager->getObstacle().lock();
         if (lockedObstacle) {
             if (sceneInfo.updateMethod) sceneInfo.updateMethod(lockedObstacle, app, camera);
-            triangleRenderer->render();
             obstacleWireframes->render();
         }
         if (lockedObstacle && !sceneInfo.obstacleInfo->is_static) {
             obstacleWireframes->updateBox(obstacleSDFBounds, lockedObstacle->getSDFBounds().min, lockedObstacle->getSDFBounds().max, vec4(0.3f, 0.3f, 0.3f, 1.0f));
             obstacleWireframes->uploadData();
-            triangleRenderer->setModelMatrix(lockedObstacle->getModelMatrix());
         }
 
         solverManager->update();

@@ -17,6 +17,7 @@ private:
     std::shared_ptr<ISolver> m_solver = {};
     std::weak_ptr<IParticleSolver> m_particleSolver = {};
     std::shared_ptr<IRenderer> m_renderer = {};
+    std::shared_ptr<TriangleRenderer> m_triangleRenderer = {};
     std::weak_ptr<Camera> m_camera = {};
     std::weak_ptr<App> m_app = {};
     std::shared_ptr<SolverGizmos> m_solverGizmos = {};
@@ -45,9 +46,10 @@ public:
     std::weak_ptr<IParticleSolver> getParticleSolver() const { return m_particleSolver; }
 
     std::weak_ptr<IRenderer> getRenderer() const { return m_renderer; }
+    std::weak_ptr<TriangleRenderer> getTriangleRenderer() const { return m_triangleRenderer; }
     std::weak_ptr<SolverGizmos> getSolverGizmos() const { return m_solverGizmos; }
     std::weak_ptr<Mesh> getObstacle() const { return m_obstacle; }
-    void setObstacle(std::shared_ptr<Mesh> obstacle) { m_obstacle = obstacle; }
+    void setObstacle(std::shared_ptr<Mesh> obstacle);
 
     void update();
     void render(bool clear = false);

@@ -15,6 +15,7 @@ Real-time 3D liquid and smoke simulation, written from scratch in C++ and OpenGL
 - [x] **Open or closed** domain boundaries
 - [x] **Live editing** parameters with ImGui
 - [x] **Profiling**: a GPU timer per stage (sort, P2G, etc) is displayed in the app.
+- [x] simple **Python interface** for ML applications
 
 ## Build and run
 

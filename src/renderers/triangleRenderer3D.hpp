@@ -35,6 +35,9 @@ private:
 
     ShaderProgram m_triangleShader = {};
 
+    glm::vec4 m_color = glm::vec4(1);
+    glm::vec3 m_lightDir = glm::vec3(2, 3, 1);
+
     static constexpr std::array<float, 12> s_quadVerts = {
         1.f,  1.f, 0.f,
         1.f, -1.f, 0.f,
@@ -64,6 +67,12 @@ public:
     void setVelBuffer(GLuint velBuffer) { m_velBuffer = velBuffer; }
     void setNormalBuffer(GLuint normalBuffer) { m_normalBuffer = normalBuffer; }
     void setModelMatrix(glm::mat4 modelMatrix) { m_modelMatrix = modelMatrix; }
+
+    glm::vec4 getModelColor() const { return m_color; }
+    void setModelColor(glm::vec4 color) { m_color = color; }
+
+    glm::vec3 getLightDir() const { return glm::normalize(m_lightDir); }
+    void setLightDir(glm::vec3 lightDir) { m_lightDir = glm::normalize(lightDir); }
 
     void accept(IRendererVisitor& visitor) override { visitor.visit(*this); };
 };

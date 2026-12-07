@@ -81,6 +81,8 @@ void SmokeRenderer3D::renderLogic(bool clear) {
     glEnableVertexAttribArray(3);
 
     glUniform1f(ShaderProgram::getVarLoc("particleRadius"), m_partRadius);
+    glUniform1f(ShaderProgram::getVarLoc("particleRadiusMultiplier"), m_partRadiusMultiplier);
+    glUniform1i(ShaderProgram::getVarLoc("renderAllParticles"), m_renderAllParticles ? 1 : 0);
     if (auto camera = m_camera.lock()){
         glUniformMatrix4fv(ShaderProgram::getVarLoc("uView"), 1, GL_FALSE, &camera->viewMatrix()[0][0]);
         glUniformMatrix4fv(ShaderProgram::getVarLoc("uProj"), 1, GL_FALSE, &camera->projectionMatrix()[0][0]);

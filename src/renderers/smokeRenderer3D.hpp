@@ -29,6 +29,9 @@ private:
     std::shared_ptr<GLuint> m_velBuffer = 0;
     std::shared_ptr<GLuint> m_densityBuffer = 0;
 
+    bool m_renderAllParticles = false;
+
+    float m_partRadiusMultiplier = 1;
     float m_partRadius = 0;
     int m_numParticles = 0;
 
@@ -62,6 +65,12 @@ public:
     void setNumParticles(int numParticles) { m_numParticles = numParticles; }
     void setNumParticlesBuffer(std::shared_ptr<GLuint> partNBuffer) { m_partNBuffer = partNBuffer; }
     void setRenderMode(bool renderIndirect) { m_renderIndirect = renderIndirect; }
+
+    bool getRenderAllParticles() const { return m_renderAllParticles; }
+    void setRenderAllParticles(bool all) { m_renderAllParticles = all; }
+
+    float getParticleRadiusMultiplier() const { return m_partRadiusMultiplier; }
+    void setParticleRadiusMultiplier(float particleRadiusMultiplier) { m_partRadiusMultiplier = particleRadiusMultiplier; }
 
     void render(bool clear = false) override;
     void reload() override;

@@ -1,6 +1,7 @@
 import fluidgl
+from tqdm import tqdm
 
-fluidgl.Context.headless = False
+fluidgl.Context.headless = True
 
 smoke_config = fluidgl.SmokeConfig()
 smoke_config.part_per_h = 1.5
@@ -32,7 +33,7 @@ smoke_config.load_open_gl()
 solver = fluidgl.SmokeSolver(smoke_config)
 ray_marcher = fluidgl.SmokeRayMarcher(solver)
 
-for _ in range(400):
+for _ in tqdm(range(4000)):
     if fluidgl.Context.should_close():
         break
     

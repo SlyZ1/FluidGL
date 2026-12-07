@@ -179,6 +179,9 @@ void FlipSolverGPU::initCGS(){
     m_indirectParamsIndex = m_cgs.addDispatchParams(params);
     m_cgs.addDispatchParams(linearParams);
     m_indirectBuffer = m_cgs.getIndirectBuffer();
+
+    m_allocatedSSBOData += m_cgs.getAllocatedSSBOData();
+    m_stats->setStorage(m_allocatedDataStatIndex, m_allocatedSSBOData);
 }
 
 FlipSolverGPU::FlipSolverGPU(shared_ptr<FlipSolverGPUConfig> config) 
@@ -988,7 +991,7 @@ void FlipSolverGPU::update(){
     m_stats->setTimer(m_scanStatIndex,              m_scanTimer.getLastResultMs());
 }
 
-void FlipSolverGPU::attributeToGrid(GLuint attributesBuffer, GLuint gridTex, GLuint weightsBuffer){
+void FlipSolverGPU::attributeToGrid(GLuint attributesBuffer, GLuint gridTex){
     m_a2gShader.use();
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_partPosBuffer);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, attributesBuffer);

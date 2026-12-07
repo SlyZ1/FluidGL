@@ -190,7 +190,7 @@ public:
     std::shared_ptr<GLuint> getVelBuffer() const override { return std::make_shared<GLuint>(m_partVelBuffer); };
     std::shared_ptr<GLuint> getPartNBuffer() const { return std::make_shared<GLuint>(m_aliveNBuffer); };
 
-    void attributeToGrid(GLuint attributesBuffer, GLuint gridTex, GLuint weightsBuffer);
+    void attributeToGrid(GLuint attributesBuffer, GLuint gridTex);
 
     void setObstacle(std::weak_ptr<Mesh> obstacle) { m_obstacle = obstacle; }
     bool getIsFull() const { return m_isFull; }

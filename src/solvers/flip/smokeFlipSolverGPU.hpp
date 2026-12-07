@@ -14,7 +14,7 @@ private:
     GLuint m_oldTemperatureBuffer = 0;
 
     GLuint m_gridDensityTexture = 0;
-    GLuint m_gridDensityWeightsBuffer = 0;
+    GLuint m_gridTemperatureTexture = 0;
 
     GLuint m_vorticityBuffer = 0;
     GLuint m_vorticityForceBuffer = 0;
@@ -58,6 +58,7 @@ public:
 
     std::shared_ptr<GLuint> getDensityBuffer() const { return std::make_shared<GLuint>(m_smokeDensityBuffer); };
     std::shared_ptr<GLuint> getGridDensityTexture() const { return std::make_shared<GLuint>(m_gridDensityTexture); };
+    std::shared_ptr<GLuint> getGridTemperatureTexture() const { return std::make_shared<GLuint>(m_gridTemperatureTexture); };
 
     const SmokeFlipSolverGPUConfig& getConfig() const override {
         return m_config; 

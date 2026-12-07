@@ -13,6 +13,7 @@ private:
     float m_densityDiffusionFactor = 4.f;
     float m_temperatureDiffusionFactor = 0.f;
     float m_divergenceFactor = 1.0f;
+    float m_divergenceTau = 1.0f;
 
     std::shared_ptr<FluidInitializer> m_densitySource;
 
@@ -51,6 +52,9 @@ public:
 
     void setDivergenceFactor(float divergenceFactor) { m_divergenceFactor = divergenceFactor; }
     float getDivergenceFactor() const { return m_divergenceFactor; }
+
+    void setDivergenceTau(float divergenceTau) { m_divergenceTau = divergenceTau; }
+    float getDivergenceTau() const { return m_divergenceTau; }
     
     std::unique_ptr<ISolverConfig> clone() const override; 
 };

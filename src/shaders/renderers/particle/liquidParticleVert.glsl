@@ -8,6 +8,7 @@ out float depth;
 out float radius;
 
 uniform float particleRadius;
+uniform float particleRadiusMultiplier;
 uniform mat4 uView;
 uniform mat4 uProj;
 
@@ -20,7 +21,7 @@ void main()
 
     float t = clamp(length(cVel) / 50.0, 0.0, 1.0);
 
-    float customRadius = mix(particleRadius, particleRadius / 2, t) * 2;
+    float customRadius = mix(particleRadius, particleRadius / 2, t) * 2 * particleRadiusMultiplier;
     
     //customRadius = particleRadius * 4;
     radius = customRadius;

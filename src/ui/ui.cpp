@@ -2,6 +2,8 @@
 #include "colorsUI.hpp"
 #include <format>
 
+#include "renderers/triangleRenderer3D.hpp"
+
 using namespace std;
 using namespace glm;
 
@@ -170,9 +172,12 @@ void UI::renderParams(){
                 ImGui::TreePop();
             } UtilsUI::EndCustomHeader();
 
-            if (UtilsUI::BeginCustomHeader("Obstacle Renderer")) {
-                ImGui::TreePop();
-            } UtilsUI::EndCustomHeader();
+            if (solverManagerLocked->getObstacle().lock()){
+                if (UtilsUI::BeginCustomHeader("Obstacle Renderer")) {
+                    if (auto renderer = solverManagerLocked->getTriangleRenderer().lock()) renderer->accept(m_rendererUI);
+                    ImGui::TreePop();
+                } UtilsUI::EndCustomHeader();
+            }
         }
         ImGui::TreePop();
     } UtilsUI::EndCustomHeader();

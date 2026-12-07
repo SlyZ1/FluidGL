@@ -7,10 +7,13 @@ out vec4 FragColor;
 in vec3 vClipPos;
 in vec3 normal;
 
-void main() {
-    float lighting = dot(normal, normalize(vec3(2,3,1)));
-    lighting = lighting * 0.5 + 0.5;
-    vec3 color = mix(backgroundColor * 0.7, vec3(1), lighting);
+uniform vec3 lightDir;
+uniform vec4 modelColor;
 
-    FragColor = vec4(color, 1);
+void main() {
+    float lighting = dot(normal, normalize(lightDir));
+    lighting = lighting * 0.5 + 0.5;
+    vec3 color = mix(backgroundColor * 0.7, modelColor.rgb, lighting);
+
+    FragColor = vec4(color, modelColor.a);
 }

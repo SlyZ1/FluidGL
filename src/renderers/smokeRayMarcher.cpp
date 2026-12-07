@@ -61,6 +61,10 @@ void SmokeRayMarcher::render(bool clear){
     glBindTexture(GL_TEXTURE_3D, m_smokeGridDensityTexture);
     glUniform1i(ShaderProgram::getVarLoc("densityTexture"), 0);
 
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_3D, m_smokeGridTemperatureTexture);
+    glUniform1i(ShaderProgram::getVarLoc("temperatureTexture"), 0);
+
     glUniform3f(ShaderProgram::getVarLoc("domainSize"), m_domainSize.x, m_domainSize.y, m_domainSize.z);
     glUniform1f(ShaderProgram::getVarLoc("h"), m_h);
 

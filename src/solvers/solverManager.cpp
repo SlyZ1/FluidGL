@@ -3,14 +3,27 @@
 #include "renderers/liquidRenderer3D.hpp"
 #include "renderers/smokeRenderer3D.hpp"
 #include "renderers/smokeRayMarcher.hpp"
+#include "renderers/triangleRenderer3D.hpp"
 
 using namespace std;
 using namespace glm;
 
 SolverManager::SolverManager(weak_ptr<App> app, weak_ptr<Camera> camera) 
-: m_app(app), m_camera(camera), m_solverGizmos(make_shared<SolverGizmos>(camera)) {}
+: m_app(app), m_camera(camera), m_solverGizmos(make_shared<SolverGizmos>(camera)) {
+    m_triangleRenderer = make_shared<TriangleRenderer>(app, camera);
+}
 
 SolverManager::~SolverManager() {}
+
+void SolverManager::setObstacle(std::shared_ptr<Mesh> obstacle) { 
+    m_obstacle = obstacle; 
+    if (obstacle != nullptr) {
+        m_triangleRenderer->setModelMatrix(obstacle->getModelMatrix());
+        m_triangleRenderer->setPosBuffer(obstacle->getPosBuffer());
+        m_triangleRenderer->setNormalBuffer(obstacle->getNormalBuffer());
+        m_triangleRenderer->setIndicies(obstacle->getIndiciesBuffer());
+    }
+}
 
 weak_ptr<ISolver> SolverManager::instantiate(SolverType type) {
     switch (type)
@@ -161,6 +174,7 @@ weak_ptr<SmokeFlipSolverGPU> SolverManager::instantiate(const SmokeFlipSolverGPU
         if (!s || !r) return;
 
         r->setSmokeGridDensityTexture(*s->getGridDensityTexture());
+        r->setSmokeGridTemperatureTexture(*s->getGridTemperatureTexture());
 
         // r->setPosBuffer(s->getPosBuffer());
         // r->setVelBuffer(s->getVelBuffer());
@@ -204,9 +218,13 @@ void SolverManager::render(bool clear){
     if (m_solver) m_solver->accept(*m_solverGizmos);
     m_solverGizmos->render();
 
+    m_triangleRenderer->render();
     if (m_renderer){
         m_renderer->render(clear);
         if (m_renderCallback) m_renderCallback();
+    }
+    if (m_obstacle != nullptr){
+        m_triangleRenderer->setModelMatrix(m_obstacle->getModelMatrix());
     }
 }
 
@@ -220,6 +238,7 @@ void SolverManager::reloadRenderer() {
     if (m_renderer){
         m_renderer->reload();
     }
+    m_triangleRenderer->reload();
 }
 
 void SolverManager::togglePause() {

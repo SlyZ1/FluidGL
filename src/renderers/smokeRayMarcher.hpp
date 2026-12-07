@@ -16,6 +16,7 @@ private:
     GLuint m_EBO = 0;
 
     GLuint m_smokeGridDensityTexture = 0; 
+    GLuint m_smokeGridTemperatureTexture = 0; 
 
     ShaderProgram m_smokeRayMarchShader = {};
 
@@ -42,6 +43,7 @@ public:
     SmokeRayMarcher& operator=(const SmokeRayMarcher&) = delete;
 
     void setSmokeGridDensityTexture(GLuint smokeGridDensityTexture) { m_smokeGridDensityTexture = smokeGridDensityTexture; }
+    void setSmokeGridTemperatureTexture(GLuint smokeGridTemperatureTexture) { m_smokeGridTemperatureTexture = smokeGridTemperatureTexture; }
     void setDomainSize(glm::vec3 domainSize) { m_domainSize = domainSize; }
     void setH(float h) { m_h = h; }
 

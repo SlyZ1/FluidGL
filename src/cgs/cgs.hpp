@@ -47,6 +47,8 @@ private:
 
     bool m_accuracyFirst = true;
 
+    int m_allocatedSSBOData = 0;
+
     void initBuffers();
     void deleteBuffers();
     void swap_rtr_indices();
@@ -124,6 +126,8 @@ public:
      * @param reuse         Default is true. Describes whether or not the value of \p xBuffer is used as the initialization for the solver.
      */
     GLuint solve(int maxIter, float tol, DispatchParams matVecParams, bool reuse=true, bool projectB=false);
+
+    int getAllocatedSSBOData() const { return m_allocatedSSBOData; }
 };
 
 #endif

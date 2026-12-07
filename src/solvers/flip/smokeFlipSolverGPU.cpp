@@ -10,7 +10,7 @@ void SmokeFlipSolverGPU::deleteBuffers(){
     ShaderProgram::deleteBuffer(m_oldTemperatureBuffer);
 
     ShaderProgram::deleteTexture(m_gridDensityTexture);
-    ShaderProgram::deleteBuffer(m_gridDensityWeightsBuffer);
+    ShaderProgram::deleteTexture(m_gridTemperatureTexture);
 
     ShaderProgram::deleteBuffer(m_vorticityBuffer);
     ShaderProgram::deleteBuffer(m_vorticityForceBuffer);
@@ -23,7 +23,7 @@ void SmokeFlipSolverGPU::createBuffers(){
     m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_oldTemperatureBuffer, m_config.getPartN(), 0.0f);
 
     m_allocatedTextureData += ShaderProgram::genTexture(m_gridDensityTexture, m_config.getGridDim());
-    m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_gridDensityWeightsBuffer, m_config.getGridX() * m_config.getGridY() * m_config.getGridZ(), 0.0f);
+    m_allocatedTextureData += ShaderProgram::genTexture(m_gridTemperatureTexture, m_config.getGridDim());
 
     m_allocatedSSBOData += ShaderProgram::genSSBO<vec4>(m_vorticityBuffer, m_config.getGridX()*m_config.getGridY()*m_config.getGridZ(), vec4(0.0f));
     m_allocatedSSBOData += ShaderProgram::genSSBO<vec4>(m_vorticityForceBuffer, m_config.getGridX()*m_config.getGridY()*m_config.getGridZ(), vec4(0.0f));
@@ -250,7 +250,7 @@ void SmokeFlipSolverGPU::integrateGrid() {
     glUniform3i(ShaderProgram::getVarLoc("gridDim"), m_config.getGridDim().x, m_config.getGridDim().y, m_config.getGridDim().z);
     glUniform1f(ShaderProgram::getVarLoc("h"), m_config.getH());
     glUniform1f(ShaderProgram::getVarLoc("divergenceMag"), m_divergenceVal);
-    m_divergenceVal *= exp(-m_config.getDt() / 1.0f);
+    m_divergenceVal *= exp(-m_config.getDt() / m_config.getDivergenceTau());
     if (m_divergenceVal * m_config.getH() < 1e-4f) m_divergenceVal = 0.0f;
 
     m_setDivergenceShader.dispatch((m_config.getGridDim() + 7) / 8);
@@ -284,5 +284,6 @@ void SmokeFlipSolverGPU::sortExtraAttributes(GLuint cellParticleIdsBuffer){
     glBindBuffer(GL_COPY_WRITE_BUFFER, m_oldTemperatureBuffer);
     glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, m_config.getPartN() * sizeof(float));
 
-    attributeToGrid(m_smokeDensityBuffer, m_gridDensityTexture, m_gridDensityWeightsBuffer);
+    attributeToGrid(m_smokeDensityBuffer, m_gridDensityTexture);
+    attributeToGrid(m_temperatureBuffer, m_gridTemperatureTexture);
 }

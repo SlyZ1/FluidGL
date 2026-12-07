@@ -35,18 +35,18 @@ void CGS::initBuffers(){
     // glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_ATBuffer);
     // glBufferData(GL_SHADER_STORAGE_BUFFER, m_n * m_n * sizeof(float), nullptr, GL_DYNAMIC_COPY);
 
-    ShaderProgram::genSSBO<float>(m_ATbBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
-    ShaderProgram::genSSBO<float>(m_zeroBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
-    ShaderProgram::genSSBO<float>(m_onesBuffer, m_n, 1.0f, GL_DYNAMIC_COPY);
-    ShaderProgram::genSSBO<float>(m_dBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
-    ShaderProgram::genSSBO<float>(m_AdBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
-    ShaderProgram::genSSBO<float>(m_zBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
-    ShaderProgram::genSSBO<float>(m_rBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
+    m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_ATbBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
+    m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_zeroBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
+    m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_onesBuffer, m_n, 1.0f, GL_DYNAMIC_COPY);
+    m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_dBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
+    m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_AdBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
+    m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_zBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
+    m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_rBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
     
     vector<float> scalars = vector<float>(NUM_SCALARS, 0);
     scalars[N_SCALAR_INDEX] = m_n;
     scalars[MINUS_ONE_SCALAR_INDEX] = -1;
-    ShaderProgram::genDataSSBO<float>(m_scalarBuffer, NUM_SCALARS, scalars.data(), GL_DYNAMIC_COPY);
+    m_allocatedSSBOData += ShaderProgram::genDataSSBO<float>(m_scalarBuffer, NUM_SCALARS, scalars.data(), GL_DYNAMIC_COPY);
 
     m_dispatchParams = vector<DispatchParams>{
         {GLuint((m_n + 63) / 64), 1, 1},     // matVec

@@ -128,9 +128,10 @@ namespace Scene {
         smokeConfig.setDensityDiffusionFactor(4.f);
         smokeConfig.setTemperatureDiffusionFactor(0.f);
         smokeConfig.setDivergenceFactor(30.0f);
-        smokeConfig.setOpenBoundsX(glm::bvec2(false, false));
+        smokeConfig.setDivergenceTau(0.5f);
+        smokeConfig.setOpenBoundsX(glm::bvec2(true, true));
         smokeConfig.setOpenBoundsY(glm::bvec2(false, true));
-        smokeConfig.setOpenBoundsZ(glm::bvec2(false, false));
+        smokeConfig.setOpenBoundsZ(glm::bvec2(true, true));
 
         smokeConfig.loadOpenGl();
         scene.solverConfig = smokeConfig;
@@ -202,7 +203,7 @@ namespace Scene {
         smokeConfig.setFlipRatio(0.95f);
         smokeConfig.setPartRadius(0.6f);
         smokeConfig.setDomainSize(glm::vec3(175.0f, 330.0f, 175.0f));
-        smokeConfig.setDt(0.03f);
+        smokeConfig.setDt(0.01f);
         
         std::shared_ptr<SphereInitializer> densitySource = std::make_shared<SphereInitializer>();
         densitySource->setRadiusAndPos(20.0f, glm::vec3(0.0f, -135.0f, 0.0f), smokeConfig.getPartRadius());
@@ -211,7 +212,7 @@ namespace Scene {
         smokeConfig.setDensityDecreaseRate(0.05f);
         smokeConfig.setTemperatureDecreaseRate(0.05f);
         smokeConfig.setFlotAlpha(30);
-        smokeConfig.setFlotBeta(300);
+        smokeConfig.setFlotBeta(100);
 
         smokeConfig.setDensityDiffusionFactor(4.f);
         smokeConfig.setTemperatureDiffusionFactor(0.f);
