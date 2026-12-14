@@ -17,7 +17,7 @@ uniform float density;
 uniform float densityMultiplier;
 uniform float dt;
 
-#pragma include "../utils.glsl"
+#pragma include "../FLIP/utils.glsl"
 
 void main(){
     int i = int(gl_GlobalInvocationID.x);

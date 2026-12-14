@@ -13,9 +13,11 @@ uniform int coarseGridX;
 uniform int coarseGridY;
 uniform int coarseGridZ;
 
+uniform int isAllFluid;
+
 uniform float h; // unused
 
-#pragma include "../../utils.glsl"
+#pragma include "../../FLIP/utils.glsl"
 
 void main() {
     int i = int(gl_GlobalInvocationID.x);
@@ -37,7 +39,7 @@ void main() {
                 if (I >= gridX || J >= gridY || K >= gridZ) continue;
 
                 int cell = coordToCell(ivec3(I, J, K), gridX, gridY, gridZ);
-                if (isAir[cell] == 1u) continue;
+                if (isAllFluid != 1) if (isAir[cell] == 1u) continue;
 
                 float s0 = float(I-1 >= 0);
                 float s1 = float(I+1 < gridX);

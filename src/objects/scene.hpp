@@ -217,11 +217,13 @@ namespace Scene {
         smokeConfig.setDensityDiffusionFactor(4.f);
         smokeConfig.setTemperatureDiffusionFactor(0.f);
         smokeConfig.setVorticityFactor(0.9f);
+        
         smokeConfig.setDivergenceFactor(40.0f);
+        smokeConfig.setDivergenceTau(0.7f);
 
-        smokeConfig.setOpenBoundsX(glm::bvec2(true, true));
+        smokeConfig.setOpenBoundsX(glm::bvec2(false, false));
         smokeConfig.setOpenBoundsY(glm::bvec2(false, true));
-        smokeConfig.setOpenBoundsZ(glm::bvec2(true, true));
+        smokeConfig.setOpenBoundsZ(glm::bvec2(false, false));
 
         smokeConfig.loadOpenGl();
         scene.solverConfig = smokeConfig;
@@ -229,5 +231,36 @@ namespace Scene {
         return scene;
     }
 
+    inline SceneInfo eulerTestScene() {
+        SceneInfo scene;
+        EulerSolverGPUConfig eulerConfig = EulerSolverGPUConfig();
+
+        eulerConfig.setCgMaxIter(20);
+        eulerConfig.setCgTol(0.01f);
+        eulerConfig.setAccuracyFirst(false);
+        eulerConfig.setDomainSize(glm::vec3(175.0f, 275.0f, 175.0f));
+        eulerConfig.setDt(0.05f);
+        eulerConfig.setH(1.2f);
+
+        std::shared_ptr<SphereInitializer> densitySource = std::make_shared<SphereInitializer>();
+        densitySource->setRadiusAndPos(20.0f, glm::vec3(0.0f, -115.0f, 0.0f), 1.0f);
+        eulerConfig.setInitializer(densitySource);
+
+        eulerConfig.setDensityDecreaseRate(0.0f);
+        eulerConfig.setVorticityFactor(0.5f);
+        eulerConfig.setDensityDiffusionFactor(0.f);
+        eulerConfig.setTemperatureDiffusionFactor(0.f);
+        eulerConfig.setDivergenceFactor(10.0f);
+        eulerConfig.setDivergenceTau(0.8f);
+
+        eulerConfig.setOpenBoundsX(glm::bvec2(true, true));
+        eulerConfig.setOpenBoundsY(glm::bvec2(false, true));
+        eulerConfig.setOpenBoundsZ(glm::bvec2(true, true));
+
+        eulerConfig.loadOpenGl();
+        scene.solverConfig = eulerConfig;
+
+        return scene;
+    }
 };
 #endif

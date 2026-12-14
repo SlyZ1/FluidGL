@@ -11,7 +11,7 @@ uniform float h;
 
 uniform float eps;
 
-#pragma include "../utils.glsl"
+#pragma include "../FLIP/utils.glsl"
 
 float wLength(ivec3 coord) {
     coord = clamp(coord, ivec3(0), ivec3(gridX-1, gridY-1, gridZ-1));
@@ -37,8 +37,10 @@ void main() {
         ay * (wLength(coord+ey) - wLength(coord-ey)),
         az * (wLength(coord+ez) - wLength(coord-ez))
     );
-    gradW /= (length(gradW) + 1e-5);
+    int cell = coordToCell(coord, gridX, gridY, gridZ);
+    vec4 w = vortiticy[cell];
+    gradW /= max(length(gradW), 0.1 * w.w / h + 1e-6);
 
-    vec3 f = eps * h * cross(gradW, vortiticy[coordToCell(coord, gridX, gridY, gridZ)].xyz);
-    force[coordToCell(coord, gridX, gridY, gridZ)] = vec4(f, 0.0);
+    vec3 f = eps * h * cross(gradW, vortiticy[cell].xyz);
+    force[cell] = vec4(f, 0.0);
 }

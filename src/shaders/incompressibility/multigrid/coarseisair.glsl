@@ -13,7 +13,7 @@ uniform int coarseGridZ;
 
 uniform float h; // unused
 
-#pragma include "../../utils.glsl"
+#pragma include "../../FLIP/utils.glsl"
 
 void main() {
     int i = int(gl_GlobalInvocationID.x);

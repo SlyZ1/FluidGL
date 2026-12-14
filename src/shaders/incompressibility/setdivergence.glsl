@@ -13,7 +13,8 @@ uniform float h;
 
 uniform float divergenceMag;
 
-#pragma include "../utils.glsl"
+#pragma include "../FLIP/utils.glsl"
+#pragma include "../euler/random.glsl"
 
 void main() {
     int i = int(gl_GlobalInvocationID.x);
@@ -29,5 +30,5 @@ void main() {
     uint s = source[coordToCell(sourceCoord, sourceGridDim.x, sourceGridDim.y, sourceGridDim.z)];
     if (s == 0u) return;
 
-    divergence[coordToCell(coord, gridDim.x, gridDim.y, gridDim.z)] = divergenceMag * h;
+    divergence[coordToCell(coord, gridDim)] = 2 * noise(vec3(coord) / h * 50) * divergenceMag * h;
 }

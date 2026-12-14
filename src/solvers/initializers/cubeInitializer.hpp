@@ -16,7 +16,7 @@ public:
 
     void setSizeAndPos(glm::vec3 size, glm::vec3 pos, float scale);
 
-    bool isInInitializer(glm::vec3, float) override { return true; };
+    bool isInInitializer(glm::vec3, float = 1.0f) override { return true; };
 
     void accept(IInitializerVisitor& visitor) override { visitor.visit(*this); }
 };

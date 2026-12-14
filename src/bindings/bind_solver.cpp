@@ -43,5 +43,35 @@ void bind_solvers(py::module_& m){
             draft = *newConfig;
             self.applyDraftConfig();
         }, py::arg("new_config"))
-        .def("reload", &SmokeFlipSolverGPU::reload);
+        .def("reload", &SmokeFlipSolverGPU::reload)
+        .def_property_readonly("density", [](SmokeFlipSolverGPU& self){
+            auto config = self.getConfig();
+            py::array_t<float> arr({config.getGridZ(), config.getGridY(), config.getGridX()});
+
+            GLint prev = 0;
+            glGetIntegerv(GL_TEXTURE_BINDING_3D, &prev);
+
+            glMemoryBarrier(GL_TEXTURE_UPDATE_BARRIER_BIT);
+            glBindTexture(GL_TEXTURE_3D, *self.getGridDensityTexture());
+            glPixelStorei(GL_PACK_ALIGNMENT, 1);
+            glGetTexImage(GL_TEXTURE_3D, 0, GL_RED, GL_FLOAT, arr.mutable_data());
+            
+            glBindTexture(GL_TEXTURE_3D, prev);
+            return arr;
+        })
+        .def_property_readonly("temperature", [](SmokeFlipSolverGPU& self){
+            auto config = self.getConfig();
+            py::array_t<float> arr({config.getGridZ(), config.getGridY(), config.getGridX()});
+
+            GLint prev = 0;
+            glGetIntegerv(GL_TEXTURE_BINDING_3D, &prev);
+
+            glMemoryBarrier(GL_TEXTURE_UPDATE_BARRIER_BIT);
+            glBindTexture(GL_TEXTURE_3D, *self.getGridTemperatureTexture());
+            glPixelStorei(GL_PACK_ALIGNMENT, 1);
+            glGetTexImage(GL_TEXTURE_3D, 0, GL_RED, GL_FLOAT, arr.mutable_data());
+            
+            glBindTexture(GL_TEXTURE_3D, prev);
+            return arr;
+        });
 }

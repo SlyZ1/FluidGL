@@ -10,7 +10,7 @@ uniform int gridY;
 uniform int gridZ;
 uniform float h;
 
-#pragma include "../utils.glsl"
+#pragma include "../FLIP/utils.glsl"
 
 void main(){    
     int i = int(gl_GlobalInvocationID.x);

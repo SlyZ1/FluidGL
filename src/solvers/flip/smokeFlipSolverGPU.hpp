@@ -40,6 +40,7 @@ private:
     void deleteBuffers();
     void createBuffers();
 
+    void integrate();
     void integrateParticles() override;
     void integrateGrid() override;
     void preP2G() override;

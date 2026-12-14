@@ -42,7 +42,7 @@ SmokeFlipSolverGPU::SmokeFlipSolverGPU(SmokeFlipSolverGPUConfig config)
 
     m_allocatedTextureDataStatIndex = m_stats->registerStorage("Allocated Texture Data");
 
-    ShaderProgram::loadCompute(m_setDivergenceShader, "src/shaders/FLIP/statesmoke/setdivergence.glsl");
+    ShaderProgram::loadCompute(m_setDivergenceShader, "src/shaders/incompressibility/setdivergence.glsl");
 
     ShaderProgram::loadCompute(m_integrateShader, "src/shaders/FLIP/statesmoke/integrateparticles.glsl");
     ShaderProgram::loadCompute(m_integrateGridShader, "src/shaders/FLIP/statesmoke/integrategrid.glsl");
@@ -51,8 +51,8 @@ SmokeFlipSolverGPU::SmokeFlipSolverGPU(SmokeFlipSolverGPUConfig config)
     ShaderProgram::loadCompute(m_compensateNumPartShader, "src/shaders/FLIP/statesmoke/compensatenumpart.glsl");
     ShaderProgram::loadCompute(m_diffuseFieldsShader, "src/shaders/FLIP/statesmoke/diffusefields.glsl");
 
-    ShaderProgram::loadCompute(m_computeVorticityShader, "src/shaders/FLIP/statesmoke/computevorticity.glsl");
-    ShaderProgram::loadCompute(m_computeVorticityForceShader, "src/shaders/FLIP/statesmoke/computevorticityforce.glsl");
+    ShaderProgram::loadCompute(m_computeVorticityShader, "src/shaders/euler/computevorticity.glsl");
+    ShaderProgram::loadCompute(m_computeVorticityForceShader, "src/shaders/euler/computevorticityforce.glsl");
 
     createBuffers();
 }
@@ -82,6 +82,48 @@ void SmokeFlipSolverGPU::reload(){
     m_setDivergenceShader.reload();
 
     createBuffers();
+}
+
+void SmokeFlipSolverGPU::integrate(){
+    ShaderProgram::SSBOBarrier();
+
+    m_integrateShader.use();
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, *getPosBuffer());
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, *getVelBuffer());
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, getVelXBuffer());
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, getVelYBuffer());
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, getVelZBuffer());
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, getIsAirBuffer());
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 6, *getPartNBuffer());
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 7, m_smokeDensityBuffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 8, m_temperatureBuffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 9, m_config.getDensitySource()->getGridBuffer());
+    
+    vec3 minPos = cellToPos(0, m_config.getGridX(), m_config.getGridY(), m_config.getGridZ());
+    vec3 maxPos = cellToPos(m_config.getGridX() * m_config.getGridY() * m_config.getGridZ() - 1, m_config.getGridX(), m_config.getGridY(), m_config.getGridZ());
+    
+    glUniform3f(ShaderProgram::getVarLoc("minPos"), minPos.x, minPos.y, minPos.z);
+    glUniform3f(ShaderProgram::getVarLoc("maxPos"), maxPos.x, maxPos.y, maxPos.z);
+    
+    vec3 minSource = m_config.getDensitySource()->min(m_config.getPartRadius());
+    vec3 maxSource = m_config.getDensitySource()->max(m_config.getPartRadius());
+    ivec3 sourceGridDim = m_config.getDensitySource()->getGridDim();
+    glUniform3f(ShaderProgram::getVarLoc("minDensitySourcePos"), minSource.x, minSource.y, minSource.z);
+    glUniform3f(ShaderProgram::getVarLoc("maxDensitySourcePos"), maxSource.x, maxSource.y, maxSource.z);
+    glUniform3i(ShaderProgram::getVarLoc("sourceGridDim"), sourceGridDim.x, sourceGridDim.y, sourceGridDim.z);
+    
+    glUniform1f(ShaderProgram::getVarLoc("flotAlpha"), m_config.getFlotAlpha());
+    glUniform1f(ShaderProgram::getVarLoc("flotBeta"), m_config.getFlotBeta());
+    glUniform1f(ShaderProgram::getVarLoc("densityDecreaseRate"), m_config.getDensityDecreaseRate());
+    glUniform1f(ShaderProgram::getVarLoc("temperatureDecreaseRate"), m_config.getTemperatureDecreaseRate());
+    
+    glUniform1i(ShaderProgram::getVarLoc("gridX"), m_config.getGridX());
+    glUniform1i(ShaderProgram::getVarLoc("gridY"), m_config.getGridY());
+    glUniform1i(ShaderProgram::getVarLoc("gridZ"), m_config.getGridZ());
+    glUniform1f(ShaderProgram::getVarLoc("h"), m_config.getH());
+    glUniform1f(ShaderProgram::getVarLoc("dt"), m_config.getDt());
+    
+    m_integrateShader.dispatch((m_config.getPartN() + 255) / 256);
 }
 
 void SmokeFlipSolverGPU::integrateParticles() {
@@ -144,45 +186,7 @@ void SmokeFlipSolverGPU::integrateParticles() {
         m_compensateNumPartShader.dispatch((m_config.getGridDim() + 7) / 8);
     }
 
-    ShaderProgram::SSBOBarrier();
-
-    m_integrateShader.use();
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, *getPosBuffer());
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, *getVelBuffer());
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, getVelXBuffer());
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, getVelYBuffer());
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, getVelZBuffer());
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, getIsAirBuffer());
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 6, *getPartNBuffer());
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 7, m_smokeDensityBuffer);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 8, m_temperatureBuffer);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 9, m_config.getDensitySource()->getGridBuffer());
-    
-    vec3 minPos = cellToPos(0, m_config.getGridX(), m_config.getGridY(), m_config.getGridZ());
-    vec3 maxPos = cellToPos(m_config.getGridX() * m_config.getGridY() * m_config.getGridZ() - 1, m_config.getGridX(), m_config.getGridY(), m_config.getGridZ());
-    
-    glUniform3f(ShaderProgram::getVarLoc("minPos"), minPos.x, minPos.y, minPos.z);
-    glUniform3f(ShaderProgram::getVarLoc("maxPos"), maxPos.x, maxPos.y, maxPos.z);
-    
-    vec3 minSource = m_config.getDensitySource()->min(m_config.getPartRadius());
-    vec3 maxSource = m_config.getDensitySource()->max(m_config.getPartRadius());
-    ivec3 sourceGridDim = m_config.getDensitySource()->getGridDim();
-    glUniform3f(ShaderProgram::getVarLoc("minDensitySourcePos"), minSource.x, minSource.y, minSource.z);
-    glUniform3f(ShaderProgram::getVarLoc("maxDensitySourcePos"), maxSource.x, maxSource.y, maxSource.z);
-    glUniform3i(ShaderProgram::getVarLoc("sourceGridDim"), sourceGridDim.x, sourceGridDim.y, sourceGridDim.z);
-    
-    glUniform1f(ShaderProgram::getVarLoc("flotAlpha"), m_config.getFlotAlpha());
-    glUniform1f(ShaderProgram::getVarLoc("flotBeta"), m_config.getFlotBeta());
-    glUniform1f(ShaderProgram::getVarLoc("densityDecreaseRate"), m_config.getDensityDecreaseRate());
-    glUniform1f(ShaderProgram::getVarLoc("temperatureDecreaseRate"), m_config.getTemperatureDecreaseRate());
-    
-    glUniform1i(ShaderProgram::getVarLoc("gridX"), m_config.getGridX());
-    glUniform1i(ShaderProgram::getVarLoc("gridY"), m_config.getGridY());
-    glUniform1i(ShaderProgram::getVarLoc("gridZ"), m_config.getGridZ());
-    glUniform1f(ShaderProgram::getVarLoc("h"), m_config.getH());
-    glUniform1f(ShaderProgram::getVarLoc("dt"), m_config.getDt());
-    
-    m_integrateShader.dispatch((m_config.getPartN() + 255) / 256);
+    integrate();
 }
 
 void SmokeFlipSolverGPU::preP2G() {

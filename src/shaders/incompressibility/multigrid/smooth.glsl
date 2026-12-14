@@ -9,11 +9,11 @@ uniform int color;
 uniform int gridX;
 uniform int gridY;
 uniform int gridZ;
-
+uniform int isAllFluid;
 
 uniform float h; // unused
 
-#pragma include "../../utils.glsl"
+#pragma include "../../FLIP/utils.glsl"
 
 void main() {
     int i = int(gl_GlobalInvocationID.x);
@@ -24,7 +24,7 @@ void main() {
     if ((i + j + k) % 2 == color) return;
 
     int cell = coordToCell(ivec3(i,j,k), gridX, gridY, gridZ);
-    if (isAir[cell] == 1u) return;
+    if (isAllFluid != 1) if (isAir[cell] == 1u) return;
 
     float s0 = float(i-1 >= 0);
     float s1 = float(i+1 < gridX);

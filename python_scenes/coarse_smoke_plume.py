@@ -1,7 +1,21 @@
 import fluidgl
+import openvdb as vdb
+import numpy as np
 from tqdm import tqdm
+import os
 
-fluidgl.Context.headless = True
+def make_grid(arr_zyx, name, h, origin, fog=True):
+    arr = np.ascontiguousarray(arr_zyx.transpose(2, 1, 0), dtype=np.float32)
+    g = vdb.FloatGrid()
+    g.copyFromArray(arr)
+    g.name = name
+    if fog:
+        g.gridClass = vdb.GridClass.FOG_VOLUME
+    g.transform = vdb.createLinearTransform(voxelSize=h)
+    g.transform.postTranslate(origin)
+    return g
+
+fluidgl.Context.headless = False
 
 smoke_config = fluidgl.SmokeConfig()
 smoke_config.part_per_h = 1.5
@@ -33,7 +47,7 @@ smoke_config.load_open_gl()
 solver = fluidgl.SmokeSolver(smoke_config)
 ray_marcher = fluidgl.SmokeRayMarcher(solver)
 
-for _ in tqdm(range(4000)):
+for _ in tqdm(range(400)):
     if fluidgl.Context.should_close():
         break
     
@@ -42,3 +56,14 @@ for _ in tqdm(range(4000)):
     if not fluidgl.Context.headless:
         fluidgl.Context.update_camera()
         ray_marcher.render()
+
+density = solver.density
+temp = solver.temperature
+nx, ny, nz = density.shape
+h = smoke_config.get_h()
+origin = (-nx * h / 2 + h / 2, -ny * h / 2 + h / 2, -nz * h / 2 + h / 2)
+grids = [make_grid(density, "density", h, origin),
+         make_grid(temp, "temperature", h, origin, fog=False)]
+
+path = os.path.join("python_scenes/vdb_out", f"smoke.vdb")
+vdb.write(path, grids=grids)

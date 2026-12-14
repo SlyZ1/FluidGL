@@ -41,6 +41,14 @@ class ShaderProgram {
         static void loadCompute(ShaderProgram& prog, const std::string& relativePath);
         static GLuint getVarLoc(const std::string& name);
         static void SSBOBarrier();
+        static void copyBarrier() { glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT | GL_SHADER_STORAGE_BARRIER_BIT); }
+
+        template<typename T>
+        static void copy(GLuint readBuffer, GLuint writeBuffer, int size){
+            glBindBuffer(GL_COPY_READ_BUFFER, readBuffer);
+            glBindBuffer(GL_COPY_WRITE_BUFFER, writeBuffer);
+            glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, sizeof(T) * size);
+        }
 
         template<typename T>
         static int genSSBO(GLuint& buffer, int size, T value, GLenum usage = GL_DYNAMIC_DRAW){

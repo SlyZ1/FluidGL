@@ -35,6 +35,8 @@ void CGS::initBuffers(){
     // glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_ATBuffer);
     // glBufferData(GL_SHADER_STORAGE_BUFFER, m_n * m_n * sizeof(float), nullptr, GL_DYNAMIC_COPY);
 
+    m_allocatedSSBOData = 0;
+
     m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_ATbBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
     m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_zeroBuffer, m_n, 0.0f, GL_DYNAMIC_COPY);
     m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_onesBuffer, m_n, 1.0f, GL_DYNAMIC_COPY);

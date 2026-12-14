@@ -46,10 +46,55 @@ weak_ptr<ISolver> SolverManager::instantiate(SolverType type) {
 }
 
 weak_ptr<EulerSolverGPU> SolverManager::instantiate(const EulerSolverGPUConfig& config){
-    shared_ptr<EulerSolverGPU> solver = make_shared<EulerSolverGPU>(config);
+    shared_ptr<EulerSolverGPU> solver = make_shared<EulerSolverGPU>(make_shared<EulerSolverGPUConfig>(config));
+    shared_ptr<SmokeRayMarcher> renderer = make_shared<SmokeRayMarcher>(m_app, m_camera);
     m_renderCallback = {};
     m_updateCallback = {};
+
+    if (m_obstacle) solver->setObstacle(m_obstacle);
+    
+    auto onConfigChanged = [weakSolver   = weak_ptr<EulerSolverGPU>(solver),
+                            weakRenderer = weak_ptr<SmokeRayMarcher>(renderer),
+                            weakObstacle = weak_ptr<Mesh>(m_obstacle)]() {
+        auto s = weakSolver.lock();
+        auto r = weakRenderer.lock();
+        auto o = weakObstacle.lock();
+        if (!s || !r) return;
+
+        const EulerSolverGPUConfig& newConfig = s->getConfig();
+        // r->setNumParticles(newConfig.getPartN());
+        // r->setPartRadius(newConfig.getPartRadius());
+        r->setDomainSize(newConfig.getDomainSize());
+        r->setH(newConfig.getH());
+        
+        //if (o) o->constructSDF(newConfig.getPartRadius());
+    };
+
+    auto onReload = [weakSolver   = weak_ptr<EulerSolverGPU>(solver),
+                     weakRenderer = weak_ptr<SmokeRayMarcher>(renderer)]() {
+        auto s = weakSolver.lock();
+        auto r = weakRenderer.lock();
+        if (!s || !r) return;
+
+        r->setSmokeGridDensityTexture(*s->getDensityTexture());
+        // r->setSmokeGridTemperatureTexture(*s->getGridTemperatureTexture());
+
+        // r->setPosBuffer(s->getPosBuffer());
+        // r->setVelBuffer(s->getVelBuffer());
+        // r->setDensityBuffer(s->getDensityBuffer());
+        // r->setNumParticlesBuffer(s->getPartNBuffer());
+        // r->setRenderMode(true);
+    };
+
+    solver->setConfigChangedCallback(onConfigChanged);
+    solver->setReloadCallback(onReload);
+    onConfigChanged();
+    onReload();
+
+    m_renderer = renderer;
+
     m_solver = solver;
+    m_particleSolver = {};
     m_currentType = SolverType::EulerGPU;
     return solver;
 }

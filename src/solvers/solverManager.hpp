@@ -18,8 +18,8 @@ private:
     std::weak_ptr<IParticleSolver> m_particleSolver = {};
     std::shared_ptr<IRenderer> m_renderer = {};
     std::shared_ptr<TriangleRenderer> m_triangleRenderer = {};
-    std::weak_ptr<Camera> m_camera = {};
     std::weak_ptr<App> m_app = {};
+    std::weak_ptr<Camera> m_camera = {};
     std::shared_ptr<SolverGizmos> m_solverGizmos = {};
     SolverType m_currentType = SolverType::MaxType;
 

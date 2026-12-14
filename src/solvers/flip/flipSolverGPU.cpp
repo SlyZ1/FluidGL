@@ -226,14 +226,14 @@ FlipSolverGPU::FlipSolverGPU(shared_ptr<FlipSolverGPUConfig> config)
     ShaderProgram::loadCompute(m_applyWeightsShader, "src/shaders/FLIP/p2g/applyweights.glsl");
     ShaderProgram::loadCompute(m_solveIncompressibilityShader, "src/shaders/FLIP/solveincompressibility.glsl");
     ShaderProgram::loadCompute(m_g2pShader, "src/shaders/FLIP/g2p.glsl");
-    ShaderProgram::loadCompute(m_mgCoarseIsAir, "src/shaders/FLIP/incompressibility/multigrid/coarseisair.glsl");
-    ShaderProgram::loadCompute(m_mgSmooth, "src/shaders/FLIP/incompressibility/multigrid/smooth.glsl");
-    ShaderProgram::loadCompute(m_mgRestrict, "src/shaders/FLIP/incompressibility/multigrid/restrict.glsl");
-    ShaderProgram::loadCompute(m_mgProlongate, "src/shaders/FLIP/incompressibility/multigrid/prolongate.glsl");
-    ShaderProgram::loadCompute(m_sparseMatVecShader, "src/shaders/FLIP/incompressibility/matvec.glsl");
-    ShaderProgram::loadCompute(m_computeMinusDivShader, "src/shaders/FLIP/incompressibility/computeminusdiv.glsl");
-    ShaderProgram::loadCompute(m_pressureToVelShader, "src/shaders/FLIP/incompressibility/pressuretovel.glsl");
-    ShaderProgram::loadCompute(m_setAirCellsToZeroShader, "src/shaders/FLIP/incompressibility/setaircellstozero.glsl");
+    ShaderProgram::loadCompute(m_mgCoarseIsAir, "src/shaders/incompressibility/multigrid/coarseisair.glsl");
+    ShaderProgram::loadCompute(m_mgSmooth, "src/shaders/incompressibility/multigrid/smooth.glsl");
+    ShaderProgram::loadCompute(m_mgRestrict, "src/shaders/incompressibility/multigrid/restrict.glsl");
+    ShaderProgram::loadCompute(m_mgProlongate, "src/shaders/incompressibility/multigrid/prolongate.glsl");
+    ShaderProgram::loadCompute(m_sparseMatVecShader, "src/shaders/incompressibility/matvec.glsl");
+    ShaderProgram::loadCompute(m_computeMinusDivShader, "src/shaders/incompressibility/computeminusdiv.glsl");
+    ShaderProgram::loadCompute(m_pressureToVelShader, "src/shaders/incompressibility/pressuretovel.glsl");
+    ShaderProgram::loadCompute(m_setAirCellsToZeroShader, "src/shaders/incompressibility/setaircellstozero.glsl");
     ShaderProgram::loadCompute(m_computeRhoShader, "src/shaders/FLIP/surfacetension/computerho.glsl");
     ShaderProgram::loadCompute(m_smoothDataShader, "src/shaders/FLIP/surfacetension/smoothdata.glsl");
     ShaderProgram::loadCompute(m_computeGradShader, "src/shaders/FLIP/surfacetension/computegrad.glsl");
@@ -867,21 +867,6 @@ void FlipSolverGPU::solveIncompressibility(int iterations, float tol, bool useCG
         glUniform1i(ShaderProgram::getVarLoc("gridZ"), m_config->getGridZ());
         glUniform1f(ShaderProgram::getVarLoc("h"), m_config->getH());
         m_pressureToVelShader.dispatch((m_config->getGridDim() + 7) / 8);
-    
-        ShaderProgram::SSBOBarrier();
-
-        m_computeMinusDivShader.use();
-        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_velXBuffer);
-        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_velYBuffer);
-        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, m_velZBuffer);
-        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, m_rhoBuffer);
-        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, m_isAirBuffer);
-        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, m_minusDivBuffer);
-        glUniform1i(ShaderProgram::getVarLoc("gridX"), m_config->getGridX());
-        glUniform1i(ShaderProgram::getVarLoc("gridY"), m_config->getGridY());
-        glUniform1i(ShaderProgram::getVarLoc("gridZ"), m_config->getGridZ());
-        glUniform1f(ShaderProgram::getVarLoc("h"), m_config->getH());
-        m_computeMinusDivShader.dispatch((m_config->getGridDim() + 7) / 8);
     }
     else{
         m_solveIncompressibilityShader.use();

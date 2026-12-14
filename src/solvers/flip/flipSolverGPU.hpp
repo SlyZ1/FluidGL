@@ -186,8 +186,8 @@ public:
     GLuint getVelXBuffer() const { return m_velXBuffer; }
     GLuint getVelYBuffer() const { return m_velYBuffer; }
     GLuint getVelZBuffer() const { return m_velZBuffer; }
-    std::shared_ptr<GLuint> getPosBuffer() const override { return std::make_shared<GLuint>(m_partPosBuffer); };
-    std::shared_ptr<GLuint> getVelBuffer() const override { return std::make_shared<GLuint>(m_partVelBuffer); };
+    std::shared_ptr<GLuint> getPosBuffer() const { return std::make_shared<GLuint>(m_partPosBuffer); };
+    std::shared_ptr<GLuint> getVelBuffer() const { return std::make_shared<GLuint>(m_partVelBuffer); };
     std::shared_ptr<GLuint> getPartNBuffer() const { return std::make_shared<GLuint>(m_aliveNBuffer); };
 
     void attributeToGrid(GLuint attributesBuffer, GLuint gridTex);

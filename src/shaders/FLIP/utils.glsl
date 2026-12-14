@@ -7,7 +7,13 @@ ivec3 cellToCoord(int cell, int nx, int ny){
 }
 
 int coordToCell(ivec3 coord, int nx, int ny, int nz){
-    return clamp(coord.x % nx + nx * (coord.y % ny) + nx * ny * coord.z, 0, nx * ny * nz - 1);
+    coord = clamp(coord, ivec3(0), ivec3(nx, ny, nz) - 1);
+    return clamp(coord.x + nx * coord.y + nx * ny * coord.z, 0, nx * ny * nz - 1);
+}
+
+int coordToCell(ivec3 coord, ivec3 n){
+    coord = clamp(coord, ivec3(0), n - 1);
+    return clamp(coord.x + n.x * coord.y + n.x * n.y * coord.z, 0, n.x * n.y * n.z - 1);
 }
 
 int posToCell(vec3 pos, int nx, int ny, int nz){

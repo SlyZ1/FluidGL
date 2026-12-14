@@ -1,6 +1,7 @@
 #include "solverUI.hpp" 
 
 #include "ui/utilsUI.hpp"
+#include "solvers/eulerSolverGPU.hpp"
 #include "solvers/flip/flipSolverCPU.hpp"
 #include "solvers/flip/liquidFlipSolverGPU.hpp"
 #include "solvers/flip/smokeFlipSolverGPU.hpp"
@@ -38,7 +39,7 @@ const char* SolverUI::solverName(SolverType type){
 void SolverUI::drawInitializer(shared_ptr<FluidInitializer> initializer, vec3 dim, float scale){
     m_maxInitializerSize = dim;
     m_currentInitializerScale = scale;
-    initializer->accept(*this);
+    if (initializer) initializer->accept(*this);
 }
 
 void SolverUI::visit(IParticleSolver& solver) {
@@ -53,8 +54,78 @@ void SolverUI::visit(IParticleSolver& solver) {
     UtilsUI::EndTwoColumnLayout();
 }
 
-void SolverUI::visit(EulerSolverGPU&) {
+void SolverUI::visit(EulerSolverGPU& solver) {
+    EulerSolverGPUConfig& config = static_cast<EulerSolverGPUConfig&>(solver.getDraftConfig());
+    
+    if (UtilsUI::BeginCustomHeader("Smoke")){
+        UtilsUI::BeginTwoColumnLayout();
 
+        DRAW_FIELD(UtilsUI::drawDrag, "Buoyancy Alpha", float, FlotAlpha, 0, 100)
+        DRAW_FIELD(UtilsUI::drawDrag, "Buoyancy Beta", float, FlotBeta, 0, 100)
+        DRAW_FIELD(UtilsUI::drawDrag, "Density Decrease Rate", float, DensityDecreaseRate, 0, 100)
+        DRAW_FIELD(UtilsUI::drawDrag, "Temperature Decrease Rate", float, TemperatureDecreaseRate, 0, 100)
+        ImGui::Dummy(ImVec2(0, 5));
+        DRAW_FIELD(UtilsUI::drawDrag, "Vorticity Factor", float, VorticityFactor, 0, 1.5)
+        DRAW_FIELD(UtilsUI::drawSlider, "Density Diffusion Factor", float, DensityDiffusionFactor, 0, 10)
+        DRAW_FIELD(UtilsUI::drawSlider, "Temperature Diffusion Factor", float, TemperatureDiffusionFactor, 0, 10)
+        ImGui::Dummy(ImVec2(0, 5));
+        DRAW_FIELD(UtilsUI::drawDrag, "Divergence Factor", float, DivergenceFactor, 0, 1)
+        DRAW_FIELD(UtilsUI::drawDrag, "Divergence Tau", float, DivergenceTau, 0.001f, 5.0f)
+        
+        UtilsUI::EndTwoColumnLayout();
+        ImGui::TreePop();
+    } UtilsUI::EndCustomHeader();
+
+    if (UtilsUI::BeginCustomHeader("Euler")){
+
+        UtilsUI::BeginTwoColumnLayout();
+
+        // GENERAL
+        DRAW_FIELD(UtilsUI::drawDrag, "Domain Size", vec3, DomainSize, 0, 10000)
+        ImGui::Dummy(ImVec2(0, 10));
+        DRAW_FIELD(UtilsUI::drawDrag, "Timestep", float, Dt, 0.01f, 0.1f)
+        DRAW_FIELD(UtilsUI::drawDrag, "H", float, H, 0.01f, 100.f)
+        ImGui::Dummy(ImVec2(0, 10));
+
+        // INITIALIZER
+        UtilsUI::EndTwoColumnLayout();
+        UtilsUI::TextWithShadow("Density Initializer");
+        UtilsUI::BeginTwoColumnLayout();
+        drawInitializer(config.getInitializer(), config.getDomainSize(), 1.0f);
+
+        UtilsUI::EndTwoColumnLayout();
+        
+        ImGui::Dummy(ImVec2(0, 10));
+
+        if (UtilsUI::BeginCustomHeader("Boundaries")){
+            UtilsUI::BeginTwoColumnLayout();
+
+            DRAW_FIELD(CHECK_BOX_DRAWING_FUNCTION, "Open X-|X+", bvec2, OpenBoundsX, 0, 0)
+            DRAW_FIELD(CHECK_BOX_DRAWING_FUNCTION, "Open Y-|Y+", bvec2, OpenBoundsY, 0, 0)
+            DRAW_FIELD(CHECK_BOX_DRAWING_FUNCTION, "Open Z-|Z+", bvec2, OpenBoundsZ, 0, 0)
+
+            UtilsUI::EndTwoColumnLayout();
+            ImGui::TreePop();
+        } UtilsUI::EndCustomHeader();
+
+        ImGui::Dummy(ImVec2(0, 10));
+
+        // CGS
+        if (UtilsUI::BeginCustomHeader("CGS")) {
+            UtilsUI::BeginTwoColumnLayout();
+
+            DRAW_FIELD(UtilsUI::drawInput, "Max Iterations", int, CgMaxIter, 5, 300)
+    #define CUSTOM_DRAW(label, name, min, max) UtilsUI::drawDrag(label, name, min, max, "%.5f", 5e-5f)
+            DRAW_FIELD(CUSTOM_DRAW, "Tolerance", float, CgTol, 1e-5f, 1e-1f)
+    #undef CUSTOM_DRAW
+            DRAW_FIELD(CHECK_BOX_DRAWING_FUNCTION, "Accuracy First", bool, AccuracyFirst, 0, 0)
+
+            UtilsUI::EndTwoColumnLayout();
+            ImGui::TreePop();
+        } UtilsUI::EndCustomHeader();
+
+        ImGui::TreePop();
+    } UtilsUI::EndCustomHeader();
 }
 
 void SolverUI::visit(FlipSolverCPU& solver) {

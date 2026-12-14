@@ -1,5 +1,6 @@
 #include "solverGizmos.hpp"
 
+#include "solvers/eulerSolverGPU.hpp"
 #include "solvers/flip/flipSolverCPU.hpp"
 #include "solvers/flip/liquidFlipSolverGPU.hpp"
 #include "solvers/flip/smokeFlipSolverGPU.hpp"
@@ -43,8 +44,30 @@ void SolverGizmos::drawInitializerWireframes(shared_ptr<FluidInitializer> initia
 
 void SolverGizmos::visit(IParticleSolver&) {}
 
-void SolverGizmos::visit(EulerSolverGPU&){
-    
+void SolverGizmos::visit(EulerSolverGPU& solver){
+    m_renderTimer.beginFrame();
+    if (m_solverType != SolverType::EulerGPU) resetWireframes();
+    m_solverType = SolverType::EulerGPU;
+
+    const EulerSolverGPUConfig& config = solver.getDraftConfig();
+
+    vec3 newDomainSize = config.getDomainSize();
+    vec3 domainBounds = newDomainSize * 0.5f;
+    UPDATE_WIREFRAME(
+        Box, 
+        m_solverDomainData, 
+        m_solverDomainData.data != newDomainSize,
+        newDomainSize, 
+        -domainBounds, 
+        domainBounds, 
+        m_domainColor
+    )
+
+    std::shared_ptr<FluidInitializer> densitySource = config.getInitializer();
+    drawInitializerWireframes(densitySource, m_smokeDensitySourceData, 1.0f);
+
+    m_renderTimer.endFrame();
+    m_stats->setTimer(m_renderStatIndex, m_renderTimer.getLastResultMs());
 }
 
 void SolverGizmos::visit(FlipSolverCPU& solver) {
