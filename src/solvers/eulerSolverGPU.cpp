@@ -10,7 +10,7 @@ using namespace std;
 void EulerSolverGPU::deleteBuffers(){
     ShaderProgram::deleteBuffer(m_velXBuffer); ShaderProgram::deleteBuffer(m_velYBuffer); ShaderProgram::deleteBuffer(m_velZBuffer);
     ShaderProgram::deleteBuffer(m_oldVelXBuffer); ShaderProgram::deleteBuffer(m_oldVelYBuffer); ShaderProgram::deleteBuffer(m_oldVelZBuffer);
-    ShaderProgram::deleteBuffer(m_oldPosBuffer); ShaderProgram::deleteBuffer(m_tempVelBuffer);
+    ShaderProgram::deleteBuffer(m_oldPosBuffer); ShaderProgram::deleteBuffer(m_tempVelBuffer); ShaderProgram::deleteBuffer(m_uBuffer);
 
     ShaderProgram::deleteBuffer(m_zeroBuffer);
 
@@ -60,6 +60,7 @@ void EulerSolverGPU::createBuffers(){
 
     m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_tempVelBuffer, (m_config->getGridX() + 1) * (m_config->getGridY() + 1) * (m_config->getGridZ() + 1), 0.0f);
     m_allocatedSSBOData += ShaderProgram::genSSBO<vec4>(m_oldPosBuffer, (m_config->getGridX() + 1) * (m_config->getGridY() + 1) * (m_config->getGridZ() + 1), vec4(0.0f));
+    m_allocatedSSBOData += ShaderProgram::genSSBO<vec4>(m_uBuffer, (m_config->getGridX() + 1) * (m_config->getGridY() + 1) * (m_config->getGridZ() + 1), vec4(0.0f));
 
     m_allocatedSSBOData += ShaderProgram::genSSBO<uint>(m_isAirBuffer, m_config->getNumCells(), 0);
     m_allocatedSSBOData += ShaderProgram::genSSBO<float>(m_zeroBuffer, m_config->getNumCells(), 0.0f);
@@ -180,6 +181,9 @@ EulerSolverGPU::EulerSolverGPU(shared_ptr<EulerSolverGPUConfig> config)
     createBuffers();
 
     initCGS();
+
+    source();
+    precomputeCoarseIsAir();
 }
 
 EulerSolverGPU::~EulerSolverGPU() {
@@ -215,6 +219,9 @@ void EulerSolverGPU::reload() {
     initCGS();
 
     ISolver::reload();
+    
+    source();
+    precomputeCoarseIsAir();
 }
 
 ivec3 EulerSolverGPU::cellToCoord(int cell, int nx, int ny){
@@ -247,6 +254,7 @@ void EulerSolverGPU::advectVelocity(GLuint oldBuffer, GLuint buffer, GLuint temp
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, oldBuffer);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, posBuffer);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 6, m_isAirBuffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 7, m_uBuffer);
 
     glUniform3i(ShaderProgram::getVarLoc("gridDim"), m_config->getGridDim().x, m_config->getGridDim().y, m_config->getGridDim().z);
     glUniform3i(ShaderProgram::getVarLoc("addDim"), addDim.x, addDim.y, addDim.z);
@@ -267,6 +275,7 @@ void EulerSolverGPU::advectVelocity(GLuint oldBuffer, GLuint buffer, GLuint temp
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, buffer);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, 0);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 6, m_isAirBuffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 7, m_uBuffer);
 
     glUniform3i(ShaderProgram::getVarLoc("gridDim"), m_config->getGridDim().x, m_config->getGridDim().y, m_config->getGridDim().z);
     glUniform3i(ShaderProgram::getVarLoc("addDim"), addDim.x, addDim.y, addDim.z);
@@ -312,6 +321,7 @@ void EulerSolverGPU::advectField(GLuint& oldBuffer, GLuint& buffer, GLuint tempB
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, oldBuffer);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, posBuffer);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 6, m_isAirBuffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 7, m_uBuffer);
     glUniform3i(ShaderProgram::getVarLoc("gridDim"), m_config->getGridDim().x, m_config->getGridDim().y, m_config->getGridDim().z);
     glUniform1f(ShaderProgram::getVarLoc("h"), m_config->getH());
     glUniform1f(ShaderProgram::getVarLoc("dt"), m_config->getDt());
@@ -329,6 +339,7 @@ void EulerSolverGPU::advectField(GLuint& oldBuffer, GLuint& buffer, GLuint tempB
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, buffer);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 5, 0);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 6, m_isAirBuffer);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 7, m_uBuffer);
     glUniform3i(ShaderProgram::getVarLoc("gridDim"), m_config->getGridDim().x, m_config->getGridDim().y, m_config->getGridDim().z);
     glUniform1f(ShaderProgram::getVarLoc("h"), m_config->getH());
     glUniform1f(ShaderProgram::getVarLoc("dt"), -m_config->getDt());
@@ -466,6 +477,9 @@ void EulerSolverGPU::integrate(){
 }
 
 void EulerSolverGPU::precomputeCoarseIsAir(bool dispatch){
+
+    ShaderProgram::SSBOBarrier();
+
     ivec3 dim = m_config->getGridDim();
 
     m_mgCoarseIsAir.use();
@@ -668,7 +682,7 @@ void EulerSolverGPU::solveIncompressibility(int iterations, float tol, bool useC
         glUniform1f(ShaderProgram::getVarLoc("density"), 0.0f);
         glUniform1f(ShaderProgram::getVarLoc("densityMultiplier"), 1);
         m_computeMinusDivShader.dispatch((m_config->getGridDim() + 7) / 8);
-        
+
         ShaderProgram::SSBOBarrier();
 
         m_setAirCellsToZeroShader.use();
@@ -679,10 +693,6 @@ void EulerSolverGPU::solveIncompressibility(int iterations, float tol, bool useC
         glUniform1i(ShaderProgram::getVarLoc("gridZ"), m_config->getGridZ());
         glUniform1f(ShaderProgram::getVarLoc("h"), m_config->getH());
         m_setAirCellsToZeroShader.dispatch((m_config->getGridDim() + 7) / 8);
-    
-        ShaderProgram::SSBOBarrier();
-    
-        precomputeCoarseIsAir();
 
         DispatchParams sparseMatVecParams = { 
             (uint)(m_config->getGridX() + 7) / 8, 

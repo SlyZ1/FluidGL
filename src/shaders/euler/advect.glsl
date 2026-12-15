@@ -8,6 +8,7 @@ layout(std430, binding = 3) writeonly buffer OutVelBuffer { float outVel[]; };
 layout(std430, binding = 4) readonly buffer VelBuffer { float vel[]; };
 layout(std430, binding = 5) writeonly buffer OldPosBuffer { vec4 oldPos[]; };
 layout(std430, binding = 6) readonly buffer IsAirBuffer { uint isAir[]; };
+layout(std430, binding = 7) buffer UBuffer { vec4 uVel[]; };
 
 uniform ivec3 gridDim;
 uniform ivec3 addDim;
@@ -48,15 +49,22 @@ void main() {
     ivec3 coord = ivec3(gl_GlobalInvocationID);
     const int margin = 1;
     if (any(lessThan(coord, ivec3(margin))) ||  any(greaterThanEqual(coord, gridDim - margin))) return;
+    int cell = coordToCell(coord, gridDim+addDim);
 
     vec3 offset = addDim * vec3(0.5 * h);
     vec3 pos = coordToPos(coord, gridDim.x, gridDim.y, gridDim.z) - offset;
 
-    vec3 old = clamp(pos - dt * gridVel(pos, vec3(0)), minPos, maxPos);
-    old = clamp(pos - dt * gridVel(old, vec3(0)), minPos, maxPos);
+    vec3 vel = vec3(0);
+    if (dt > 0){
+        vel = gridVel(pos, vec3(0));
+        uVel[cell].xyz = vel;
+    }  
+    else vel = uVel[cell].xyz;
+    vec3 old = clamp(pos - dt * vel, minPos, maxPos);
+    //old = clamp(pos - dt * gridVel(old, vec3(0)), minPos, maxPos);
 
-    if (dt > 0) oldPos[coordToCell(coord, gridDim+addDim)].xyz = old;
+    if (dt > 0) oldPos[cell].xyz = old;
     float newVel = interp(old);
 
-    outVel[coordToCell(coord, gridDim+addDim)] = newVel;
+    outVel[cell] = newVel;
 }

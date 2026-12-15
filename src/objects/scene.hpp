@@ -235,7 +235,7 @@ namespace Scene {
         SceneInfo scene;
         EulerSolverGPUConfig eulerConfig = EulerSolverGPUConfig();
 
-        eulerConfig.setCgMaxIter(20);
+        eulerConfig.setCgMaxIter(5);
         eulerConfig.setCgTol(0.01f);
         eulerConfig.setAccuracyFirst(false);
         eulerConfig.setDomainSize(glm::vec3(175.0f, 275.0f, 175.0f));

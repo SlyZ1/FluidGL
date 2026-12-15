@@ -28,6 +28,7 @@ private:
 
     GLuint m_tempVelBuffer = 0;
     GLuint m_oldPosBuffer = 0;
+    GLuint m_uBuffer = 0;
 
     GLuint m_zeroBuffer = 0;
 

@@ -8,6 +8,7 @@ layout(std430, binding = 3) writeonly buffer FieldBuffer { float field[]; };
 layout(std430, binding = 4) readonly buffer OldFieldBuffer { float oldField[]; };
 layout(std430, binding = 5) writeonly buffer OldPosBuffer { vec4 oldPos[]; };
 layout(std430, binding = 6) readonly buffer IsAirBuffer { uint isAir[]; };
+layout(std430, binding = 7) buffer UBuffer { vec4 uVel[]; };
 
 uniform ivec3 gridDim;
 uniform float h;
@@ -52,13 +53,20 @@ void main() {
     int z = int(gl_GlobalInvocationID.z);
     ivec3 coord = ivec3(x, y, z);
     if (any(greaterThanEqual(coord, gridDim))) return;
+    int cell = coordToCell(coord, gridDim);
 
     vec3 coordPos = coordToPos(coord, gridDim.x, gridDim.y, gridDim.z);
-    vec3 oldCoordPos = clamp(coordPos - dt * gridVel(coordPos, vec3(0)), minPos, maxPos);
+    vec3 vel = vec3(0);
+    if (dt > 0){
+        vel = gridVel(coordPos, vec3(0));
+        uVel[cell].xyz = vel;
+    }
+    else vel = uVel[cell].xyz;
+    vec3 oldCoordPos = clamp(coordPos - dt * vel, minPos, maxPos);
     // oldCoordPos = clamp(coordPos - dt * gridVel(oldCoordPos, vec3(0)), minPos, maxPos);
 
-    if (dt > 0) oldPos[coordToCell(coord, gridDim.x, gridDim.y, gridDim.z)].xyz = oldCoordPos;
+    if (dt > 0) oldPos[cell].xyz = oldCoordPos;
     float f = 0;
     attribInterp(oldCoordPos, f);
-    field[coordToCell(coord, gridDim.x, gridDim.y, gridDim.z)] = f;
+    field[cell] = f;
 }

@@ -16,14 +16,14 @@ vec3 gridVel(vec3 pos, vec3 fallback){
         vec3 cellCenter = coordToPos(coord, gridDim.x, gridDim.y, gridDim.z) - vec3(h * 0.5, 0., 0.);
         vec3 dp = (pos - cellCenter) / h;
         
-        float s1 = float(faceActive(coord + ivec3(0,0,0), 0));
-        float s2 = float(faceActive(coord + ivec3(1,0,0), 0));
-        float s3 = float(faceActive(coord + ivec3(1,1,0), 0));
-        float s4 = float(faceActive(coord + ivec3(0,1,0), 0));
-        float s5 = float(faceActive(coord + ivec3(0,0,1), 0));
-        float s6 = float(faceActive(coord + ivec3(1,0,1), 0));
-        float s7 = float(faceActive(coord + ivec3(1,1,1), 0));
-        float s8 = float(faceActive(coord + ivec3(0,1,1), 0));
+        float s1 = 1;//float(faceActive(coord + ivec3(0,0,0), 0));
+        float s2 = 1;//float(faceActive(coord + ivec3(1,0,0), 0));
+        float s3 = 1;//float(faceActive(coord + ivec3(1,1,0), 0));
+        float s4 = 1;//float(faceActive(coord + ivec3(0,1,0), 0));
+        float s5 = 1;//float(faceActive(coord + ivec3(0,0,1), 0));
+        float s6 = 1;//float(faceActive(coord + ivec3(1,0,1), 0));
+        float s7 = 1;//float(faceActive(coord + ivec3(1,1,1), 0));
+        float s8 = 1;//float(faceActive(coord + ivec3(0,1,1), 0));
 
         float w1 = s1 * (1. - dp.x) * (1. - dp.y) * (1. - dp.z);
         float w2 = s2 * dp.x * (1. - dp.y) * (1. - dp.z);
@@ -56,14 +56,14 @@ vec3 gridVel(vec3 pos, vec3 fallback){
         vec3 cellCenter = coordToPos(coord, gridDim.x, gridDim.y, gridDim.z) - vec3(0., h * 0.5, 0.);
         vec3 dp = (pos - cellCenter) / h;
         
-        float s1 = float(faceActive(coord + ivec3(0,0,0), 1));
-        float s2 = float(faceActive(coord + ivec3(1,0,0), 1));
-        float s3 = float(faceActive(coord + ivec3(1,1,0), 1));
-        float s4 = float(faceActive(coord + ivec3(0,1,0), 1));
-        float s5 = float(faceActive(coord + ivec3(0,0,1), 1));
-        float s6 = float(faceActive(coord + ivec3(1,0,1), 1));
-        float s7 = float(faceActive(coord + ivec3(1,1,1), 1));
-        float s8 = float(faceActive(coord + ivec3(0,1,1), 1));
+        float s1 = 1;//float(faceActive(coord + ivec3(0,0,0), 1));
+        float s2 = 1;//float(faceActive(coord + ivec3(1,0,0), 1));
+        float s3 = 1;//float(faceActive(coord + ivec3(1,1,0), 1));
+        float s4 = 1;//float(faceActive(coord + ivec3(0,1,0), 1));
+        float s5 = 1;//float(faceActive(coord + ivec3(0,0,1), 1));
+        float s6 = 1;//float(faceActive(coord + ivec3(1,0,1), 1));
+        float s7 = 1;//float(faceActive(coord + ivec3(1,1,1), 1));
+        float s8 = 1;//float(faceActive(coord + ivec3(0,1,1), 1));
 
         float w1 = s1 * (1. - dp.x) * (1. - dp.y) * (1. - dp.z);
         float w2 = s2 * dp.x * (1. - dp.y) * (1. - dp.z);
@@ -96,14 +96,14 @@ vec3 gridVel(vec3 pos, vec3 fallback){
         vec3 cellCenter = coordToPos(coord, gridDim.x, gridDim.y, gridDim.z) - vec3(0., 0., h * 0.5);
         vec3 dp = (pos - cellCenter) / h;
         
-        float s1 = float(faceActive(coord + ivec3(0,0,0), 2));
-        float s2 = float(faceActive(coord + ivec3(1,0,0), 2));
-        float s3 = float(faceActive(coord + ivec3(1,1,0), 2));
-        float s4 = float(faceActive(coord + ivec3(0,1,0), 2));
-        float s5 = float(faceActive(coord + ivec3(0,0,1), 2));
-        float s6 = float(faceActive(coord + ivec3(1,0,1), 2));
-        float s7 = float(faceActive(coord + ivec3(1,1,1), 2));
-        float s8 = float(faceActive(coord + ivec3(0,1,1), 2));
+        float s1 = 1;//float(faceActive(coord + ivec3(0,0,0), 2));
+        float s2 = 1;//float(faceActive(coord + ivec3(1,0,0), 2));
+        float s3 = 1;//float(faceActive(coord + ivec3(1,1,0), 2));
+        float s4 = 1;//float(faceActive(coord + ivec3(0,1,0), 2));
+        float s5 = 1;//float(faceActive(coord + ivec3(0,0,1), 2));
+        float s6 = 1;//float(faceActive(coord + ivec3(1,0,1), 2));
+        float s7 = 1;//float(faceActive(coord + ivec3(1,1,1), 2));
+        float s8 = 1;//float(faceActive(coord + ivec3(0,1,1), 2));
 
         float w1 = s1 * (1. - dp.x) * (1. - dp.y) * (1. - dp.z);
         float w2 = s2 * dp.x * (1. - dp.y) * (1. - dp.z);

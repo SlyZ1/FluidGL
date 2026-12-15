@@ -258,17 +258,6 @@ GLuint CGS::solve(int maxIter, float tol, DispatchParams matVecParams, bool reus
         glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_scalarBuffer);
         glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, m_indirectBuffer);
         ShaderProgram::indirectDispatch(m_indirectBuffer, 3 * sizeof(DispatchParams));
-
-        if (i % 5 == 4){
-            ShaderProgram::indirectBarrier();
-            float rTr = 0;
-            float bTb = 0;
-            glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_scalarBuffer);
-            glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, RTR_NEW_SCALAR_INDEX * sizeof(float), sizeof(float), &rTr);
-            glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, BTB_SCALAR_INDEX * sizeof(float), sizeof(float), &bTb);
-            float target = m_accuracyFirst ? tol : max(tol, tol * tol * bTb);
-            if (rTr < target) return m_xBuffer;
-        }
     }
     return m_xBuffer;
 }
